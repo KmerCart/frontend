@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { motion } from 'framer-motion';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -17,6 +18,7 @@ export default function ProductCard({ product }: ProductCardProps) {
     const addItem = useCartStore((state) => state.addItem);
     const { currentLocale } = useLanguage();
     const t = useTranslations();
+    const [imageError, setImageError] = React.useState(false);
 
     const handleAddToCart = (e: React.MouseEvent) => {
         e.preventDefault();
@@ -66,7 +68,7 @@ export default function ProductCard({ product }: ProductCardProps) {
                     )}
 
                     <Image
-                        src={product.image}
+                        src={imageError ? '/placeholder-product.svg' : product.image}
                         alt={product.title}
                         width={400}
                         height={300}
@@ -74,8 +76,10 @@ export default function ProductCard({ product }: ProductCardProps) {
                         priority={false}
                         unoptimized
                         onError={(e) => {
-                            console.error('Image failed to load:', product.image);
-                            e.currentTarget.src = 'https://via.placeholder.com/400x300?text=Product+Image';
+                            if (!imageError) {
+                                console.error('Image failed to load:', product.image);
+                                setImageError(true);
+                            }
                         }}
                     />
 
