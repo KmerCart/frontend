@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, ShoppingCart, User, Menu, X, Globe, LogOut } from 'lucide-react';
+import { Search, ShoppingCart, User, Menu, X, Globe, LogOut, LayoutDashboard, Package, UserCircle } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -22,6 +22,9 @@ export default function Header() {
     const totalItems = useCartStore((state) => state.getTotalItems());
     const t = useTranslations();
 
+    const userMenuRef = useRef<HTMLDivElement>(null);
+    const languageMenuRef = useRef<HTMLDivElement>(null);
+
     useEffect(() => {
         // Check if user is logged in
         const updateUser = () => {
@@ -37,6 +40,21 @@ export default function Header() {
         return () => {
             window.removeEventListener('authChanged', updateUser as EventListener);
         };
+    }, []);
+
+    // Close dropdowns when clicking outside
+    useEffect(() => {
+        const handleClickOutside = (event: MouseEvent) => {
+            if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
+                setIsUserMenuOpen(false);
+            }
+            if (languageMenuRef.current && !languageMenuRef.current.contains(event.target as Node)) {
+                setIsLanguageMenuOpen(false);
+            }
+        };
+
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
     }, []);
 
     const handleLogout = async () => {
@@ -74,7 +92,7 @@ export default function Header() {
                     {/* Right Side Icons */}
                     <div className="flex items-center space-x-4">
                         {/* Language Selector */}
-                        <div className="relative">
+                        <div className="relative" ref={languageMenuRef}>
                             <button
                                 onClick={() => setIsLanguageMenuOpen(!isLanguageMenuOpen)}
                                 className="flex items-center space-x-2 p-2 text-gray-700 hover:text-allegro-orange transition-colors"
@@ -90,7 +108,7 @@ export default function Header() {
                                         initial={{ opacity: 0, y: -10 }}
                                         animate={{ opacity: 1, y: 0 }}
                                         exit={{ opacity: 0, y: -10 }}
-                                        className="absolute right-0 mt-2 w-32 bg-white rounded-md shadow-lg border border-gray-200 py-1 z-50"
+                                        className="absolute right-0 mt-2 w-32 bg-white rounded-lg shadow-lg border border-gray-200 py-1 z-50"
                                     >
                                         <button
                                             onClick={() => {
@@ -159,18 +177,40 @@ export default function Header() {
                                                 <p className="text-sm font-medium text-gray-900">{user.firstName} {user.lastName}</p>
                                                 <p className="text-xs text-gray-500">{user.email}</p>
                                             </div>
+                                            <Link
+                                                href="/profile"
+                                                onClick={() => setIsUserMenuOpen(false)}
+                                                className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-2"
+                                            >
+                                                <UserCircle className="h-4 w-4 text-allegro-orange" />
+                                                <span>Profile</span>
+                                            </Link>
                                             {user.role === 'vendor' && (
-                                                <Link href="/vendor/dashboard" className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-2">
-                                                    <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-allegro-orange" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12h18M3 6h18M3 18h18" />
-                                                    </svg>
-                                                    <span>Dashboard</span>
-                                                </Link>
+                                                <>
+                                                    <Link
+                                                        href="/vendor/dashboard"
+                                                        onClick={() => setIsUserMenuOpen(false)}
+                                                        className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-2"
+                                                    >
+                                                        <LayoutDashboard className="h-4 w-4 text-allegro-orange" />
+                                                        <span>Dashboard</span>
+                                                    </Link>
+                                                    <Link
+                                                        href="/vendor/products"
+                                                        onClick={() => setIsUserMenuOpen(false)}
+                                                        className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-2"
+                                                    >
+                                                        <Package className="h-4 w-4 text-allegro-orange" />
+                                                        <span>My Products</span>
+                                                    </Link>
+                                                </>
                                             )}
-                                            <Link href="/orders" className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-2">
-                                                <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4 text-allegro-orange" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h18v4H3zM3 11h18v10H3z" />
-                                                </svg>
+                                            <Link
+                                                href="/orders"
+                                                onClick={() => setIsUserMenuOpen(false)}
+                                                className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-2"
+                                            >
+                                                <Package className="h-4 w-4 text-allegro-orange" />
                                                 <span>My Orders</span>
                                             </Link>
                                             <button

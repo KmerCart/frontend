@@ -26,6 +26,12 @@ const nextConfig = {
         port: '3001',
         pathname: '/uploads/**',
       },
+      {
+        protocol: 'https',
+        hostname: 'kmercartimages.sfo3.digitaloceanspaces.com',
+        port: '',
+        pathname: '/**',
+      },
     ],
     unoptimized: false,
   },

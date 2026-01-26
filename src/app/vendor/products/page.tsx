@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { Pencil, Power, PowerOff, Trash2 } from 'lucide-react';
 import authService from '@/services/auth.service';
 import vendorApi, { Product } from '@/services/vendorApi';
 import Toast from '@/components/Toast';
@@ -186,7 +187,7 @@ export default function VendorProductsPage() {
                                         <td className="px-4 py-3">
                                             <div className="flex items-center gap-3">
                                                 <img
-                                                    src={product.mainImage || product.images[0] || '/placeholder.png'}
+                                                    src={product.mainImage || product.images?.[0] || '/placeholder-product.svg'}
                                                     alt={product.name}
                                                     className="w-12 h-12 object-cover rounded"
                                                 />
@@ -250,24 +251,31 @@ export default function VendorProductsPage() {
                                             </div>
                                         </td>
                                         <td className="px-4 py-3">
-                                            <div className="flex items-center gap-2">
+                                            <div className="flex items-center gap-1">
                                                 <Link
                                                     href={`/vendor/products/${product._id}`}
-                                                    className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                                                    className="p-2 text-blue-600 hover:text-blue-800 hover:bg-blue-50 rounded-lg transition-colors"
+                                                    title="Edit"
                                                 >
-                                                    Edit
+                                                    <Pencil className="h-4 w-4" />
                                                 </Link>
                                                 <button
                                                     onClick={() => handleToggleActive(product)}
-                                                    className="text-yellow-600 hover:text-yellow-800 text-sm font-medium"
+                                                    className={`p-2 rounded-lg transition-colors ${
+                                                        product.isActive
+                                                            ? 'text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50'
+                                                            : 'text-green-600 hover:text-green-800 hover:bg-green-50'
+                                                    }`}
+                                                    title={product.isActive ? 'Deactivate' : 'Activate'}
                                                 >
-                                                    {product.isActive ? 'Deactivate' : 'Activate'}
+                                                    {product.isActive ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
                                                 </button>
                                                 <button
                                                     onClick={() => handleDelete(product._id)}
-                                                    className="text-red-600 hover:text-red-800 text-sm font-medium"
+                                                    className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"
+                                                    title="Delete"
                                                 >
-                                                    Delete
+                                                    <Trash2 className="h-4 w-4" />
                                                 </button>
                                             </div>
                                         </td>

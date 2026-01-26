@@ -292,7 +292,7 @@ export default function VendorDashboardPage() {
                                             tabIndex={0}
                                         >
                                             <img
-                                                src={p.mainImage || p.images[0] || '/placeholder.png'}
+                                                src={p.mainImage || p.images?.[0] || '/placeholder-product.svg'}
                                                 alt={p.name}
                                                 className="h-14 w-14 object-cover rounded"
                                             />

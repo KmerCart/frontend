@@ -1,11 +1,40 @@
-import api from './api';
+import axios from 'axios';
+
+// Use the frontend API route which uploads to DigitalOcean Spaces
+// This keeps the DO credentials secure on the server side
+const UPLOAD_API_URL = '/api/upload';
+
+export interface UploadedFile {
+  url: string;
+  key: string;
+  filename: string;
+  originalName?: string;
+  size: number;
+  type: string;
+}
+
+export interface SingleUploadResponse {
+  success: boolean;
+  url: string;
+  key: string;
+  filename: string;
+  size: number;
+  type: string;
+}
+
+export interface MultipleUploadResponse {
+  success: boolean;
+  uploaded: number;
+  files: UploadedFile[];
+}
 
 class UploadApiService {
-  async uploadSingleImage(file: File): Promise<{ url: string; filename: string }> {
+  async uploadSingleImage(file: File, folder: string = 'productImages'): Promise<SingleUploadResponse> {
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('folder', folder);
 
-    const response = await api.post('/upload/image', formData, {
+    const response = await axios.post<SingleUploadResponse>(UPLOAD_API_URL, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
@@ -14,16 +43,29 @@ class UploadApiService {
     return response.data;
   }
 
-  async uploadMultipleImages(files: File[]): Promise<{ files: Array<{ url: string; filename: string }> }> {
+  async uploadMultipleImages(files: File[], folder: string = 'productImages'): Promise<MultipleUploadResponse> {
     const formData = new FormData();
     files.forEach((file) => {
       formData.append('files', file);
     });
+    formData.append('folder', folder);
 
-    const response = await api.post('/upload/images', formData, {
+    const response = await axios.put<MultipleUploadResponse>(UPLOAD_API_URL, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
       },
+    });
+
+    return response.data;
+  }
+
+  async uploadProfileImage(file: File): Promise<SingleUploadResponse> {
+    return this.uploadSingleImage(file, 'profileImages');
+  }
+
+  async deleteImage(key: string): Promise<{ success: boolean; message: string }> {
+    const response = await axios.delete(UPLOAD_API_URL, {
+      data: { key },
     });
 
     return response.data;

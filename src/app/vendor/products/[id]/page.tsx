@@ -4,6 +4,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import authService from '@/services/auth.service';
 import vendorApi, { Product } from '@/services/vendorApi';
+import uploadApi from '@/services/uploadApi';
 import Toast from '@/components/Toast';
 
 export default function EditProductPage() {
@@ -13,8 +14,11 @@ export default function EditProductPage() {
 
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
+    const [uploading, setUploading] = useState(false);
     const [toast, setToast] = useState('');
     const [product, setProduct] = useState<Product | null>(null);
+    const [uploadedImages, setUploadedImages] = useState<string[]>([]);
+    const [mainImageUrl, setMainImageUrl] = useState('');
     const [formData, setFormData] = useState({
         name: '',
         description: '',
@@ -25,8 +29,6 @@ export default function EditProductPage() {
         sku: '',
         stock: '',
         lowStockThreshold: '',
-        images: '',
-        mainImage: '',
         tags: '',
         isFeatured: false,
         isActive: true,
@@ -51,6 +53,10 @@ export default function EditProductPage() {
             const data = await vendorApi.getProduct(productId);
             setProduct(data);
 
+            // Set uploaded images from product
+            setUploadedImages(data.images || []);
+            setMainImageUrl(data.mainImage || data.images?.[0] || '');
+
             // Populate form
             setFormData({
                 name: data.name,
@@ -62,8 +68,6 @@ export default function EditProductPage() {
                 sku: data.sku,
                 stock: data.stock.toString(),
                 lowStockThreshold: data.lowStockThreshold.toString(),
-                images: data.images.join(', '),
-                mainImage: data.mainImage || '',
                 tags: data.tags.join(', '),
                 isFeatured: data.isFeatured,
                 isActive: data.isActive,
@@ -90,6 +94,51 @@ export default function EditProductPage() {
         }
     };
 
+    const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+        const files = e.target.files;
+        if (!files || files.length === 0) return;
+
+        if (uploadedImages.length + files.length > 10) {
+            setToast('Maximum 10 images allowed');
+            return;
+        }
+
+        setUploading(true);
+        try {
+            const fileArray = Array.from(files);
+            const result = await uploadApi.uploadMultipleImages(fileArray);
+
+            const newImageUrls = result.files.map(f => f.url);
+            setUploadedImages(prev => [...prev, ...newImageUrls]);
+
+            // Set first image as main image if not set
+            if (!mainImageUrl && newImageUrls.length > 0) {
+                setMainImageUrl(newImageUrls[0]);
+            }
+
+            setToast(`${files.length} image(s) uploaded successfully`);
+        } catch (err: any) {
+            console.error('Failed to upload images', err);
+            setToast(err.response?.data?.error || 'Failed to upload images');
+        } finally {
+            setUploading(false);
+            // Reset file input
+            e.target.value = '';
+        }
+    };
+
+    const handleRemoveImage = (url: string) => {
+        setUploadedImages(prev => prev.filter(img => img !== url));
+        if (mainImageUrl === url) {
+            const remaining = uploadedImages.filter(img => img !== url);
+            setMainImageUrl(remaining[0] || '');
+        }
+    };
+
+    const handleSetMainImage = (url: string) => {
+        setMainImageUrl(url);
+    };
+
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
@@ -110,8 +159,8 @@ export default function EditProductPage() {
                 sku: formData.sku,
                 stock: parseInt(formData.stock),
                 lowStockThreshold: parseInt(formData.lowStockThreshold),
-                images: formData.images ? formData.images.split(',').map(img => img.trim()).filter(Boolean) : [],
-                mainImage: formData.mainImage || undefined,
+                images: uploadedImages,
+                mainImage: mainImageUrl || uploadedImages[0] || undefined,
                 tags: formData.tags ? formData.tags.split(',').map(tag => tag.trim()).filter(Boolean) : [],
                 isFeatured: formData.isFeatured,
                 isActive: formData.isActive,
@@ -284,7 +333,7 @@ export default function EditProductPage() {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                             <label htmlFor="price" className="block text-sm font-medium mb-1">
-                                Price (USD) <span className="text-red-500">*</span>
+                                Price (CFA) <span className="text-red-500">*</span>
                             </label>
                             <input
                                 id="price"
@@ -300,7 +349,7 @@ export default function EditProductPage() {
 
                         <div>
                             <label htmlFor="originalPrice" className="block text-sm font-medium mb-1">
-                                Original Price (USD)
+                                Original Price (CFA)
                             </label>
                             <input
                                 id="originalPrice"
@@ -383,36 +432,96 @@ export default function EditProductPage() {
                     </div>
                 </div>
 
-                {/* Images */}
+                {/* Product Images */}
                 <div className="space-y-4">
-                    <h2 className="text-xl font-semibold border-b pb-2">Images</h2>
+                    <h2 className="text-xl font-semibold border-b pb-2">Product Images</h2>
 
                     <div>
-                        <label htmlFor="mainImage" className="block text-sm font-medium mb-1">
-                            Main Image URL
+                        <label htmlFor="imageUpload" className="block text-sm font-medium mb-1">
+                            Upload Images (Max 10 images, 5MB each)
                         </label>
                         <input
-                            id="mainImage"
-                            name="mainImage"
-                            value={formData.mainImage}
-                            onChange={handleChange}
+                            id="imageUpload"
+                            type="file"
+                            accept="image/jpeg,image/jpg,image/png,image/gif,image/webp"
+                            multiple
+                            onChange={handleImageUpload}
                             className="w-full border p-2 rounded focus-ring"
+                            disabled={uploading}
                         />
+                        <p className="text-xs text-gray-500 mt-1">
+                            Accepted formats: JPG, PNG, GIF, WEBP. Max size: 5MB per image.
+                        </p>
                     </div>
 
-                    <div>
-                        <label htmlFor="images" className="block text-sm font-medium mb-1">
-                            Additional Images (comma-separated URLs)
-                        </label>
-                        <textarea
-                            id="images"
-                            name="images"
-                            value={formData.images}
-                            onChange={handleChange}
-                            rows={3}
-                            className="w-full border p-2 rounded focus-ring"
-                        />
-                    </div>
+                    {uploading && (
+                        <div className="flex items-center gap-2 text-blue-600">
+                            <svg className="animate-spin h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                            </svg>
+                            <span>Uploading images...</span>
+                        </div>
+                    )}
+
+                    {/* Image Preview Grid */}
+                    {uploadedImages.length > 0 ? (
+                        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            {uploadedImages.map((url, index) => (
+                                <div key={index} className="relative group">
+                                    <img
+                                        src={url}
+                                        alt={`Product ${index + 1}`}
+                                        className={`w-full h-32 object-cover rounded border-2 ${
+                                            mainImageUrl === url ? 'border-allegro-orange' : 'border-gray-300'
+                                        }`}
+                                    />
+                                    <div className="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-50 transition-all rounded flex items-center justify-center gap-2">
+                                        {mainImageUrl !== url && (
+                                            <button
+                                                type="button"
+                                                onClick={() => handleSetMainImage(url)}
+                                                className="opacity-0 group-hover:opacity-100 bg-blue-600 text-white px-2 py-1 rounded text-xs"
+                                            >
+                                                Set Main
+                                            </button>
+                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={() => handleRemoveImage(url)}
+                                            className="opacity-0 group-hover:opacity-100 bg-red-600 text-white px-2 py-1 rounded text-xs"
+                                        >
+                                            Remove
+                                        </button>
+                                    </div>
+                                    {mainImageUrl === url && (
+                                        <span className="absolute top-2 right-2 bg-allegro-orange text-white px-2 py-0.5 rounded text-xs font-medium">
+                                            Main
+                                        </span>
+                                    )}
+                                </div>
+                            ))}
+                        </div>
+                    ) : (
+                        <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center">
+                            <svg
+                                xmlns="http://www.w3.org/2000/svg"
+                                className="h-12 w-12 mx-auto text-gray-400"
+                                fill="none"
+                                viewBox="0 0 24 24"
+                                stroke="currentColor"
+                            >
+                                <path
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    strokeWidth={2}
+                                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
+                                />
+                            </svg>
+                            <p className="mt-2 text-sm text-gray-600">No images uploaded yet</p>
+                            <p className="text-xs text-gray-500">Use the file input above to upload product images</p>
+                        </div>
+                    )}
                 </div>
 
                 {/* SEO */}
