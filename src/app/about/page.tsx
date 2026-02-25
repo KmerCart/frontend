@@ -19,8 +19,8 @@ export default function AboutPage() {
       <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="text-center mb-16">
         <h1 className="text-4xl font-bold text-gray-900 mb-4">About KmerCart</h1>
         <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-          KmerCart is Cameroon's premier e-commerce marketplace, connecting buyers with trusted local and international vendors.
-          We're building the future of online shopping in Central Africa.
+          KmerCart is Cameroon&apos;s premier e-commerce marketplace, connecting buyers with trusted local and international vendors.
+          We&apos;re building the future of online shopping in Central Africa.
         </p>
       </motion.div>
 

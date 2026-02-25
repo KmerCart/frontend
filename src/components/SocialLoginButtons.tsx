@@ -32,7 +32,7 @@ export default function SocialLoginButtons({ mode = 'login' }: SocialLoginButton
   const { success: toastSuccess, error: toastError } = useToast();
   const buttonContainerRef = useRef<HTMLDivElement>(null);
   const [scriptLoaded, setScriptLoaded] = useState(false);
-  const googleCallbackRef = useRef<(res: { credential: string }) => void | null>(null);
+  const googleCallbackRef = useRef<((res: { credential: string }) => void) | null>(null);
 
   const handleAuthSuccess = useCallback(() => {
     toastSuccess(mode === 'register' ? 'Account created successfully' : 'Signed in successfully');

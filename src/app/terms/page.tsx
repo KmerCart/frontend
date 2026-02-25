@@ -21,7 +21,7 @@ export default function TermsPage() {
         <p className="text-gray-600 mb-4">Customers may request returns within 30 days of delivery for eligible products. Refunds are processed within 5-10 business days after the return is approved. Some products may not be eligible for return (perishables, personalized items, etc.).</p>
 
         <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-3">6. Prohibited Activities</h2>
-        <p className="text-gray-600 mb-4">You may not use the platform for any illegal activity, sell counterfeit or prohibited products, manipulate reviews or ratings, or interfere with the platform's operation.</p>
+        <p className="text-gray-600 mb-4">You may not use the platform for any illegal activity, sell counterfeit or prohibited products, manipulate reviews or ratings, or interfere with the platform&apos;s operation.</p>
 
         <h2 className="text-xl font-semibold text-gray-900 mt-8 mb-3">7. Limitation of Liability</h2>
         <p className="text-gray-600 mb-4">KmerCart is not liable for disputes between buyers and vendors, product quality issues, delivery delays caused by third-party carriers, or any indirect or consequential damages.</p>

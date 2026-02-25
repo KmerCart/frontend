@@ -57,7 +57,7 @@ export function RevenueChart({ data }: RevenueChartProps) {
           tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v)} />
         <Tooltip
           contentStyle={{ borderRadius: 10, border: '1px solid #e5e7eb', boxShadow: '0 4px 6px -1px rgba(0,0,0,.05)', fontSize: 12 }}
-          formatter={(value: number) => [`${value.toLocaleString()} CFA`, 'Revenue']}
+          formatter={(value) => [`${Number(value ?? 0).toLocaleString()} CFA`, 'Revenue']}
           labelStyle={{ fontWeight: 600, fontSize: 12 }}
         />
         <Area type="monotone" dataKey="revenue" stroke="#F97316" strokeWidth={2} fill="url(#revenueGradient)" />
@@ -84,7 +84,7 @@ export function OrdersBarChart({ data }: OrdersBarChartProps) {
         <YAxis tick={{ fontSize: 11, fill: '#9CA3AF' }} axisLine={false} tickLine={false} allowDecimals={false} />
         <Tooltip
           contentStyle={{ borderRadius: 10, border: '1px solid #e5e7eb', boxShadow: '0 4px 6px -1px rgba(0,0,0,.05)', fontSize: 12 }}
-          formatter={(value: number) => [value, 'Orders']}
+          formatter={(value) => [Number(value ?? 0), 'Orders']}
         />
         <Bar dataKey="orders" fill="#3B82F6" radius={[4, 4, 0, 0]} maxBarSize={40} />
       </BarChart>
@@ -117,7 +117,7 @@ export function DonutChart({ data, height = 220 }: DonutChartProps) {
         </Pie>
         <Tooltip
           contentStyle={{ borderRadius: 10, border: '1px solid #e5e7eb', boxShadow: '0 4px 6px -1px rgba(0,0,0,.05)', fontSize: 12 }}
-          formatter={(value: number, name: string) => [value, name]}
+          formatter={(value, name) => [Number(value ?? 0), name]}
         />
         <Legend
           iconType="circle"

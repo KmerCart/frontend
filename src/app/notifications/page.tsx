@@ -101,7 +101,7 @@ export default function NotificationsPage() {
         <div className="bg-white rounded-xl shadow-sm p-12 text-center">
           <Bell className="w-16 h-16 text-gray-300 mx-auto mb-4" />
           <h3 className="text-xl font-semibold text-gray-700 mb-2">No notifications</h3>
-          <p className="text-gray-500">You're all caught up!</p>
+          <p className="text-gray-500">You&apos;re all caught up!</p>
         </div>
       ) : (
         <div className="space-y-2">
