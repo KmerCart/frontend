@@ -6,7 +6,8 @@ import Link from 'next/link';
 import { motion } from 'framer-motion';
 import authService from '@/services/auth.service';
 import ordersApi, { Order } from '@/services/ordersApi';
-import Toast from '@/components/Toast';
+import ConfirmModal from '@/components/ui/ConfirmModal';
+import { useToast } from '@/contexts/ToastContext';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-800',
@@ -33,7 +34,8 @@ export default function OrderDetailPage() {
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
-  const [toast, setToast] = useState('');
+  const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
+  const { success: toastSuccess, error: toastError, info: toastInfo } = useToast();
 
   useEffect(() => {
     const user = authService.getCurrentUser();
@@ -44,7 +46,7 @@ export default function OrderDetailPage() {
 
     // Show success message if redirected from checkout
     if (searchParams.get('success') === 'true') {
-      setToast('Order placed successfully! 🎉');
+      toastSuccess('Order placed successfully! 🎉');
     }
 
     fetchOrder();
@@ -67,7 +69,7 @@ export default function OrderDetailPage() {
       console.error('Failed to fetch order', error);
       // If unauthorized, show clearer message
       if (error.response?.status === 401) {
-        setToast('You are not authorized to view this order. Please login again.');
+        toastError('You are not authorized to view this order. Please login again.');
         setLoading(false);
         return;
       }
@@ -78,7 +80,7 @@ export default function OrderDetailPage() {
         const rawDirect = sessionStorage.getItem(`order:${orderId}`);
         if (rawDirect) {
           setOrder(JSON.parse(rawDirect));
-          setToast('Showing recently created order (offline copy)');
+          toastInfo('Showing recently created order (offline copy)');
           return;
         }
 
@@ -91,7 +93,7 @@ export default function OrderDetailPage() {
             if (!candidate) continue;
             if (candidate._id === orderId || candidate.orderNumber === orderId) {
               setOrder(candidate);
-              setToast('Showing recently created order (offline copy)');
+              toastInfo('Showing recently created order (offline copy)');
               return;
             }
           } catch (e) {
@@ -108,7 +110,7 @@ export default function OrderDetailPage() {
         const found = (listResp.orders || []).find((o: any) => o._id === orderId || o.orderNumber === orderId);
         if (found) {
           setOrder(found);
-          setToast('Showing order from orders list (fallback)');
+          toastInfo('Showing order from orders list (fallback)');
           return;
         }
       } catch (e) {
@@ -116,23 +118,22 @@ export default function OrderDetailPage() {
         console.error('Failed to fetch orders list fallback', e);
       }
 
-      setToast(error.response?.data?.message || 'Failed to load order');
+      toastError(error.response?.data?.message || 'Failed to load order');
     } finally {
       setLoading(false);
     }
   }
 
   async function handleCancelOrder() {
-    if (!confirm('Are you sure you want to cancel this order?')) return;
-
     try {
       setCancelling(true);
       const updatedOrder = await ordersApi.cancelOrder(orderId, 'Cancelled by customer');
       setOrder(updatedOrder);
-      setToast('Order cancelled successfully');
+      setConfirmCancelOpen(false);
+      toastSuccess('Order cancelled successfully');
     } catch (error: any) {
       console.error('Failed to cancel order', error);
-      setToast(error.response?.data?.message || 'Failed to cancel order');
+      toastError(error.response?.data?.message || 'Failed to cancel order');
     } finally {
       setCancelling(false);
     }
@@ -381,7 +382,7 @@ export default function OrderDetailPage() {
                 transition={{ delay: 0.6 }}
               >
                 <button
-                  onClick={handleCancelOrder}
+                  onClick={() => setConfirmCancelOpen(true)}
                   disabled={cancelling}
                   className="w-full bg-red-600 text-white py-3 rounded-lg font-medium hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
@@ -393,7 +394,17 @@ export default function OrderDetailPage() {
         </div>
       </div>
 
-      <Toast message={toast} onClose={() => setToast('')} />
+      <ConfirmModal
+        open={confirmCancelOpen}
+        onClose={() => setConfirmCancelOpen(false)}
+        onConfirm={handleCancelOrder}
+        title="Cancel order"
+        message="Are you sure you want to cancel this order? This action cannot be undone."
+        confirmLabel="Yes, cancel order"
+        cancelLabel="Keep order"
+        variant="danger"
+        loading={cancelling}
+      />
     </div>
   );
 }

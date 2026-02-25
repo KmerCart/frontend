@@ -51,7 +51,7 @@ export default function OrdersPage() {
 
       const response = await ordersApi.getOrders(params);
       setOrders(response.orders || []);
-      setTotalPages(response.pagination?.totalPages || 1);
+      setTotalPages(response.pagination?.pages ?? response.pagination?.totalPages ?? 1);
     } catch (error: any) {
       console.error('Failed to fetch orders', error);
       setToast(error.response?.data?.message || 'Failed to load orders');

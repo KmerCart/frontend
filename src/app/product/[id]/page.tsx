@@ -8,6 +8,7 @@ import { Star, ShoppingCart, Heart, Truck, Shield, RotateCcw } from 'lucide-reac
 import { useCartStore } from '@/store/cartStore';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTranslations } from '@/hooks/useTranslations';
+import { addRecentlyViewed } from '@/hooks/useRecentlyViewed';
 import ProductCard from '@/components/ProductCard';
 import productsApi, { Product as ApiProduct } from '@/services/productsApi';
 import { Product } from '@/types';
@@ -57,6 +58,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                 };
 
                 setProduct(transformedProduct);
+                addRecentlyViewed(params.id);
 
                 // Fetch related products
                 const relatedData = await productsApi.getRelatedProducts(params.id, 4);

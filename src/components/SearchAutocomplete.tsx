@@ -171,11 +171,11 @@ export default function SearchAutocomplete({
                 {/* Product Price */}
                 <div className="flex-shrink-0 text-right">
                   <p className="text-sm font-semibold text-gray-900">
-                    ${product.price.toFixed(2)}
+                    {product.price.toLocaleString()} CFA
                   </p>
                   {product.originalPrice && product.originalPrice > product.price && (
                     <p className="text-xs text-gray-400 line-through">
-                      ${product.originalPrice.toFixed(2)}
+                      {product.originalPrice.toLocaleString()} CFA
                     </p>
                   )}
                 </div>

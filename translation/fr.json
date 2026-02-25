@@ -60,7 +60,24 @@
     "firstNamePlaceholder": "Prénom",
     "lastNamePlaceholder": "Nom de famille",
     "termsOfService": "Conditions d'utilisation",
-    "privacyPolicy": "Politique de confidentialité"
+    "privacyPolicy": "Politique de confidentialité",
+    "registerAs": "Je souhaite m'inscrire en tant que :",
+    "customer": "Client",
+    "vendor": "Vendeur",
+    "browseAndBuy": "Parcourir et acheter des produits",
+    "sellProducts": "Vendez vos produits",
+    "agreeToTerms": "J'accepte les",
+    "orSignUpWith": "Ou s'inscrire avec",
+    "creatingAccount": "Création du compte...",
+    "createAccountButton": "Créer un compte",
+    "passwordsDoNotMatch": "Les mots de passe ne correspondent pas",
+    "passwordMustMeetRequirements": "Le mot de passe doit respecter toutes les exigences",
+    "registrationFailed": "Échec de l'inscription. Veuillez réessayer.",
+    "atLeast8Chars": "Au moins 8 caractères",
+    "oneUppercase": "Une lettre majuscule",
+    "oneLowercase": "Une lettre minuscule",
+    "oneNumber": "Un chiffre",
+    "oneSpecialChar": "Un caractère spécial (@, $, !, %, *, ?, &, #)"
   },
   "header": {
     "brand": "KmerCart",
@@ -73,7 +90,8 @@
     "hero": {
       "title": "Bienvenue sur KmerCart",
       "subtitle": "Votre marketplace de confiance pour tous vos besoins",
-      "cta": "Découvrir les produits"
+      "cta": "Découvrir les produits",
+      "badge": "Marketplace de confiance"
     },
     "featured": {
       "title": "Produits en vedette",

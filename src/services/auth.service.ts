@@ -87,47 +87,47 @@ class AuthService {
 
   async login(data: LoginData): Promise<AuthResponse> {
     const response = await api.post('/auth/login', data);
-    const { user, accessToken, refreshToken } = response.data;
+    return this.setAuthFromResponse(response.data);
+  }
 
-    // Store tokens and user data
+  async loginWithGoogle(idToken: string): Promise<AuthResponse> {
+    const response = await api.post('/auth/google', { idToken });
+    return this.setAuthFromResponse(response.data);
+  }
+
+  private async setAuthFromResponse(data: AuthResponse): Promise<AuthResponse> {
+    const { user, accessToken, refreshToken } = data;
     localStorage.setItem('accessToken', accessToken);
     localStorage.setItem('refreshToken', refreshToken);
     localStorage.setItem('user', JSON.stringify(user));
-    // Also set cookies so server-side middleware and API routes can read auth/user
     try {
       const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toUTCString();
       document.cookie = `accessToken=${accessToken}; path=/; expires=${expires}`;
       document.cookie = `user=${encodeURIComponent(JSON.stringify(user))}; path=/; expires=${expires}`;
     } catch (e) {
-      // ignore when cookies are not available
+      /* ignore */
     }
-
-    // Notify other parts of the app that auth state changed
     try {
-      // Sync guest cart to server when logging in (lazy-import cartApi to avoid circular deps)
-      try {
-        const localItems = useCartStore.getState().items || [];
-        if (localItems.length > 0) {
-          const guestItems = localItems.map((li) => ({ productId: (li.product as any).id, quantity: li.quantity }));
+      const localItems = useCartStore.getState().items || [];
+      if (localItems.length > 0) {
+        const guestItems = localItems.map((li) => ({ productId: (li.product as any).id, quantity: li.quantity }));
+        try {
+          const cartApi = (await import('./cartApi')).default;
+          await cartApi.syncCart(guestItems);
           try {
-            const cartApi = (await import('./cartApi')).default;
-            await cartApi.syncCart(guestItems);
-            // Clear guest cart locally after successful sync
-            try { useCartStore.getState().clearCart(); } catch (e) { /* ignore */ }
+            useCartStore.getState().clearCart();
           } catch (e) {
-            console.error('Failed to sync guest cart on login:', e);
+            /* ignore */
           }
+        } catch (e) {
+          console.error('Failed to sync guest cart on login:', e);
         }
-      } catch (e) {
-        console.error('Failed to read guest cart on login:', e);
       }
-
       window.dispatchEvent(new CustomEvent('authChanged', { detail: { user } }));
     } catch (e) {
-      // ignore in non-browser environments
+      /* ignore */
     }
-
-    return response.data;
+    return data;
   }
 
   async logout(): Promise<void> {
@@ -189,6 +189,26 @@ class AuthService {
 
   isAuthenticated(): boolean {
     return !!localStorage.getItem('accessToken');
+  }
+
+  async forgotPassword(email: string): Promise<{ message: string }> {
+    const response = await api.post('/auth/forgot-password', { email });
+    return response.data;
+  }
+
+  async resetPassword(token: string, newPassword: string): Promise<{ message: string }> {
+    const response = await api.post('/auth/reset-password', { token, password: newPassword });
+    return response.data;
+  }
+
+  async verifyEmail(token: string): Promise<{ message: string }> {
+    const response = await api.post('/auth/verify-email', { token });
+    return response.data;
+  }
+
+  async resendVerification(email: string): Promise<{ message: string }> {
+    const response = await api.post('/auth/resend-verification', { email });
+    return response.data;
   }
 }
 

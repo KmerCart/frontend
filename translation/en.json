@@ -67,7 +67,17 @@
     "browseAndBuy": "Browse and buy products",
     "sellProducts": "Sell your products",
     "agreeToTerms": "I agree to the",
-    "orSignUpWith": "Or sign up with"
+    "orSignUpWith": "Or sign up with",
+    "creatingAccount": "Creating Account...",
+    "createAccountButton": "Create Account",
+    "passwordsDoNotMatch": "Passwords do not match",
+    "passwordMustMeetRequirements": "Password must meet all requirements",
+    "registrationFailed": "Registration failed. Please try again.",
+    "atLeast8Chars": "At least 8 characters",
+    "oneUppercase": "One uppercase letter",
+    "oneLowercase": "One lowercase letter",
+    "oneNumber": "One number",
+    "oneSpecialChar": "One special character (@, $, !, %, *, ?, &, #)"
   },
   "header": {
     "brand": "KmerCart",
@@ -80,7 +90,8 @@
     "hero": {
       "title": "Welcome to KmerCart",
       "subtitle": "Your trusted marketplace for all your needs",
-      "cta": "Discover Products"
+      "cta": "Discover Products",
+      "badge": "Trusted marketplace"
     },
     "featured": {
       "title": "Featured Products",

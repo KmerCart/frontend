@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Search, ShoppingCart, User, Menu, X, Globe, LogOut, LayoutDashboard, Package, UserCircle } from 'lucide-react';
+import { Search, ShoppingCart, User, Menu, X, Globe, LogOut, LayoutDashboard, Package, UserCircle, Heart, Bell, Shield } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -66,8 +66,11 @@ export default function Header() {
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
-        // Implement search functionality
-        console.log('Searching for:', searchQuery);
+        if (searchQuery.trim()) {
+            router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
+            setSearchQuery('');
+            setIsMenuOpen(false);
+        }
     };
 
     return (
@@ -75,12 +78,17 @@ export default function Header() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-16">
                     {/* Logo */}
-                    <Link href="/" className="flex items-center">
+                    <Link href="/" className="flex items-center flex-shrink-0">
                         <motion.div
-                            whileHover={{ scale: 1.05 }}
-                            className="text-2xl font-bold text-allegro-orange"
+                            whileHover={{ scale: 1.08 }}
+                            whileTap={{ scale: 0.98 }}
+                            className="relative p-1.5 rounded-lg bg-white shadow-md ring-1 ring-orange-100 hover:shadow-lg hover:ring-orange-200 transition-all duration-300"
                         >
-                            {t('header.brand')}
+                            <img
+                                src="/images/kmercart.jpeg"
+                                alt={t('header.brand')}
+                                className="h-16 w-16 sm:h-[4.5rem] sm:w-[4.5rem] object-contain"
+                            />
                         </motion.div>
                     </Link>
 
@@ -135,6 +143,32 @@ export default function Header() {
                             </AnimatePresence>
                         </div>
 
+                        {/* Wishlist */}
+                        {user && (
+                            <Link href="/wishlist">
+                                <motion.div
+                                    whileHover={{ scale: 1.1 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    className="hidden md:block p-2 text-gray-700 hover:text-allegro-orange transition-colors"
+                                >
+                                    <Heart className="h-5 w-5" />
+                                </motion.div>
+                            </Link>
+                        )}
+
+                        {/* Notifications */}
+                        {user && (
+                            <Link href="/notifications">
+                                <motion.div
+                                    whileHover={{ scale: 1.1 }}
+                                    whileTap={{ scale: 0.95 }}
+                                    className="hidden md:block p-2 text-gray-700 hover:text-allegro-orange transition-colors"
+                                >
+                                    <Bell className="h-5 w-5" />
+                                </motion.div>
+                            </Link>
+                        )}
+
                         {/* Cart */}
                         <Link href="/cart">
                             <motion.div
@@ -157,7 +191,7 @@ export default function Header() {
 
                         {/* User Account */}
                         {user ? (
-                            <div className="relative hidden md:block">
+                            <div className="relative hidden md:block" ref={userMenuRef}>
                                 <button
                                     onClick={() => setIsUserMenuOpen(!isUserMenuOpen)}
                                     className="flex items-center space-x-2 p-2 text-gray-700 hover:text-allegro-orange transition-colors"
@@ -185,6 +219,16 @@ export default function Header() {
                                                 <UserCircle className="h-4 w-4 text-allegro-orange" />
                                                 <span>Profile</span>
                                             </Link>
+                                            {user.role === 'admin' && (
+                                                <Link
+                                                    href="/admin"
+                                                    onClick={() => setIsUserMenuOpen(false)}
+                                                    className="w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-50 transition-colors flex items-center space-x-2"
+                                                >
+                                                    <Shield className="h-4 w-4 text-red-500" />
+                                                    <span>Admin Panel</span>
+                                                </Link>
+                                            )}
                                             {user.role === 'vendor' && (
                                                 <>
                                                     <Link
@@ -285,18 +329,42 @@ export default function Header() {
                                         <p className="text-sm font-medium text-gray-900">{user.firstName} {user.lastName}</p>
                                         <p className="text-xs text-gray-500">{user.email}</p>
                                     </div>
+                                    <Link
+                                        href="/profile"
+                                        className="flex items-center space-x-2 p-3 w-full text-gray-700 hover:text-allegro-orange hover:bg-gray-50 rounded-lg transition-colors"
+                                        onClick={() => setIsMenuOpen(false)}
+                                    >
+                                        <UserCircle className="h-5 w-5 text-allegro-orange" />
+                                        <span>Profile</span>
+                                    </Link>
                                     {user.role === 'vendor' && (
-                                        <Link
-                                            href="/vendor/dashboard"
-                                            className="flex items-center space-x-2 p-3 w-full text-gray-700 hover:text-allegro-orange hover:bg-gray-50 rounded-lg transition-colors"
-                                            onClick={() => setIsMenuOpen(false)}
-                                        >
-                                            <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5 text-allegro-orange" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 12h18M3 6h18M3 18h18" />
-                                            </svg>
-                                            <span>Dashboard</span>
-                                        </Link>
+                                        <>
+                                            <Link
+                                                href="/vendor/dashboard"
+                                                className="flex items-center space-x-2 p-3 w-full text-gray-700 hover:text-allegro-orange hover:bg-gray-50 rounded-lg transition-colors"
+                                                onClick={() => setIsMenuOpen(false)}
+                                            >
+                                                <LayoutDashboard className="h-5 w-5 text-allegro-orange" />
+                                                <span>Dashboard</span>
+                                            </Link>
+                                            <Link
+                                                href="/vendor/products"
+                                                className="flex items-center space-x-2 p-3 w-full text-gray-700 hover:text-allegro-orange hover:bg-gray-50 rounded-lg transition-colors"
+                                                onClick={() => setIsMenuOpen(false)}
+                                            >
+                                                <Package className="h-5 w-5 text-allegro-orange" />
+                                                <span>My Products</span>
+                                            </Link>
+                                        </>
                                     )}
+                                    <Link
+                                        href="/orders"
+                                        className="flex items-center space-x-2 p-3 w-full text-gray-700 hover:text-allegro-orange hover:bg-gray-50 rounded-lg transition-colors"
+                                        onClick={() => setIsMenuOpen(false)}
+                                    >
+                                        <Package className="h-5 w-5 text-allegro-orange" />
+                                        <span>My Orders</span>
+                                    </Link>
                                     <button
                                         onClick={() => {
                                             handleLogout();

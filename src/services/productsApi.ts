@@ -66,6 +66,7 @@ export interface ProductQuery {
   subcategory?: string;
   minPrice?: number;
   maxPrice?: number;
+  inStock?: boolean;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
   featured?: boolean;
@@ -85,6 +86,7 @@ const productsApi = {
     if (query.subcategory) params.append('subcategory', query.subcategory);
     if (query.minPrice !== undefined) params.append('minPrice', query.minPrice.toString());
     if (query.maxPrice !== undefined) params.append('maxPrice', query.maxPrice.toString());
+    if (query.inStock !== undefined) params.append('inStock', query.inStock.toString());
     if (query.sortBy) params.append('sortBy', query.sortBy);
     if (query.sortOrder) params.append('sortOrder', query.sortOrder);
     if (query.featured !== undefined) params.append('featured', query.featured.toString());

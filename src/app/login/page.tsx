@@ -8,6 +8,7 @@ import { Eye, EyeOff, Mail, Lock, ArrowLeft } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTranslations } from '@/hooks/useTranslations';
 import authService from '@/services/auth.service';
+import SocialLoginButtons from '@/components/SocialLoginButtons';
 
 export default function LoginPage() {
     const router = useRouter();
@@ -64,7 +65,11 @@ export default function LoginPage() {
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.6, delay: 0.2 }}
                     >
-                        <h1 className="text-3xl font-bold text-allegro-orange mb-2">KmerCart</h1>
+                        <Link href="/" className="inline-block mb-4 group">
+                            <span className="inline-flex p-4 rounded-2xl bg-white shadow-lg ring-2 ring-orange-100 group-hover:shadow-xl group-hover:ring-orange-200 transition-all duration-300">
+                                <img src="/images/kmercart.jpeg" alt="KmerCart" className="h-24 w-24 object-contain mx-auto group-hover:scale-105 transition-transform duration-300" />
+                            </span>
+                        </Link>
                         <h2 className="text-2xl font-bold text-gray-900">{t('auth.signInToAccount')}</h2>
                         <p className="mt-2 text-gray-600">
                             {t('auth.orCreateNewAccount')}
@@ -173,8 +178,8 @@ export default function LoginPage() {
 
                     {/* Divider */}
                     <div className="mt-6">
-                        <div className="relative">
-                            <div className="absolute inset-0 flex items-center">
+                        <div className="relative h-5">
+                            <div className="absolute inset-0 flex items-center pointer-events-none">
                                 <div className="w-full border-t border-gray-300" />
                             </div>
                             <div className="relative flex justify-center text-sm">
@@ -182,23 +187,7 @@ export default function LoginPage() {
                             </div>
                         </div>
 
-                        {/* Social Login Buttons */}
-                        <div className="mt-6 grid grid-cols-2 gap-3">
-                            <motion.button
-                                whileHover={{ scale: 1.02 }}
-                                whileTap={{ scale: 0.98 }}
-                                className="w-full inline-flex justify-center py-3 px-4 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-colors"
-                            >
-                                <span>{t('common.google')}</span>
-                            </motion.button>
-                            <motion.button
-                                whileHover={{ scale: 1.02 }}
-                                whileTap={{ scale: 0.98 }}
-                                className="w-full inline-flex justify-center py-3 px-4 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-colors"
-                            >
-                                <span>{t('common.facebook')}</span>
-                            </motion.button>
-                        </div>
+                        <SocialLoginButtons mode="login" googleLabel={t('common.google')} />
                     </div>
                 </motion.div>
 

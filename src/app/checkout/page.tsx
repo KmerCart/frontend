@@ -6,14 +6,30 @@ import { motion } from 'framer-motion';
 import authService from '@/services/auth.service';
 import cartApi, { Cart } from '@/services/cartApi';
 import ordersApi, { ShippingAddress } from '@/services/ordersApi';
+import api from '@/services/api';
 import Toast from '@/components/Toast';
 import { useCartStore } from '@/store/cartStore';
+
+interface SavedAddress {
+  _id?: string;
+  label: string;
+  fullName: string;
+  street: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+  phone: string;
+  isDefault?: boolean;
+}
 
 export default function CheckoutPage() {
   const router = useRouter();
   const localItems = useCartStore((s) => s.items);
   const [user, setUser] = useState<any>(null);
   const [cart, setCart] = useState<Cart | null>(null);
+  const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
+  const [selectedAddressId, setSelectedAddressId] = useState<string>('');
   const [loading, setLoading] = useState(true);
   const [placing, setPlacing] = useState(false);
   const [toast, setToast] = useState('');
@@ -39,7 +55,6 @@ export default function CheckoutPage() {
     }
 
     setUser(currentUser);
-    // Pre-fill with user data
     setShippingAddress(prev => ({
       ...prev,
       fullName: `${currentUser.firstName} ${currentUser.lastName}`,
@@ -47,7 +62,31 @@ export default function CheckoutPage() {
     }));
 
     fetchCart();
+    fetchAddresses();
   }, [router, localItems]);
+
+  async function fetchAddresses() {
+    try {
+      const res = await api.get('/users/me/addresses');
+      const list = Array.isArray(res.data) ? res.data : [];
+      setSavedAddresses(list);
+      const defaultAddr = list.find((a: SavedAddress) => a.isDefault) || list[0];
+      if (defaultAddr) {
+        setSelectedAddressId(defaultAddr._id || '');
+        setShippingAddress({
+          fullName: defaultAddr.fullName,
+          street: defaultAddr.street,
+          city: defaultAddr.city,
+          state: defaultAddr.state,
+          zipCode: defaultAddr.zipCode,
+          country: defaultAddr.country || 'Rwanda',
+          phone: defaultAddr.phone,
+        });
+      }
+    } catch {
+      // ignore
+    }
+  }
 
 
   async function fetchCart() {
@@ -186,6 +225,38 @@ export default function CheckoutPage() {
               className="bg-white rounded-lg shadow p-6"
             >
               <h2 className="text-xl font-semibold mb-4">Shipping Address</h2>
+              {savedAddresses.length > 0 && (
+                <div className="mb-4">
+                  <label className="block text-sm font-medium text-gray-700 mb-2">Use saved address</label>
+                  <select
+                    value={selectedAddressId}
+                    onChange={(e) => {
+                      const id = e.target.value;
+                      setSelectedAddressId(id);
+                      const addr = savedAddresses.find(a => (a._id || '') === id);
+                      if (addr) {
+                        setShippingAddress({
+                          fullName: addr.fullName,
+                          street: addr.street,
+                          city: addr.city,
+                          state: addr.state,
+                          zipCode: addr.zipCode,
+                          country: addr.country || 'Rwanda',
+                          phone: addr.phone,
+                        });
+                      }
+                    }}
+                    className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-allegro-orange focus:border-transparent"
+                  >
+                    <option value="">Enter address manually</option>
+                    {savedAddresses.map((addr) => (
+                      <option key={addr._id || addr.label} value={addr._id || ''}>
+                        {addr.label} – {addr.street}, {addr.city}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              )}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -295,6 +366,7 @@ export default function CheckoutPage() {
               className="bg-white rounded-lg shadow p-6"
             >
               <h2 className="text-xl font-semibold mb-4">Payment Method</h2>
+              <p className="text-sm text-gray-600 mb-4">No online payment is processed. You will pay when your order is delivered or by bank transfer as agreed.</p>
               <div className="space-y-3">
                 <label className="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
                   <input

@@ -6,13 +6,16 @@ import Link from 'next/link';
 import { Pencil, Power, PowerOff, Trash2 } from 'lucide-react';
 import authService from '@/services/auth.service';
 import vendorApi, { Product } from '@/services/vendorApi';
-import Toast from '@/components/Toast';
+import ConfirmModal from '@/components/ui/ConfirmModal';
+import { useToast } from '@/contexts/ToastContext';
 
 export default function VendorProductsPage() {
     const router = useRouter();
+    const { success: toastSuccess, error: toastError } = useToast();
     const [products, setProducts] = useState<Product[]>([]);
     const [loading, setLoading] = useState(true);
-    const [toast, setToast] = useState('');
+    const [deleteProductId, setDeleteProductId] = useState<string | null>(null);
+    const [deleteLoading, setDeleteLoading] = useState(false);
     const [search, setSearch] = useState('');
     const [statusFilter, setStatusFilter] = useState<string>('');
     const [page, setPage] = useState(1);
@@ -39,33 +42,36 @@ export default function VendorProductsPage() {
             setPagination(response.pagination);
         } catch (err: any) {
             console.error('Failed to load products', err);
-            setToast(err.response?.data?.message || 'Failed to load products');
+            toastError(err.response?.data?.message || 'Failed to load products');
         } finally {
             setLoading(false);
         }
     }
 
-    async function handleDelete(productId: string) {
-        if (!confirm('Are you sure you want to delete this product?')) return;
-
+    async function handleDelete() {
+        if (!deleteProductId) return;
         try {
-            await vendorApi.deleteProduct(productId);
-            setToast('Product deleted successfully');
+            setDeleteLoading(true);
+            await vendorApi.deleteProduct(deleteProductId);
+            setDeleteProductId(null);
+            toastSuccess('Product deleted successfully');
             fetchProducts();
         } catch (err: any) {
             console.error('Failed to delete product', err);
-            setToast(err.response?.data?.message || 'Failed to delete product');
+            toastError(err.response?.data?.message || 'Failed to delete product');
+        } finally {
+            setDeleteLoading(false);
         }
     }
 
     async function handleToggleActive(product: Product) {
         try {
             await vendorApi.updateProduct(product._id, { isActive: !product.isActive });
-            setToast(`Product ${!product.isActive ? 'activated' : 'deactivated'} successfully`);
+            toastSuccess(`Product ${!product.isActive ? 'activated' : 'deactivated'} successfully`);
             fetchProducts();
         } catch (err: any) {
             console.error('Failed to update product', err);
-            setToast(err.response?.data?.message || 'Failed to update product');
+            toastError(err.response?.data?.message || 'Failed to update product');
         }
     }
 
@@ -271,7 +277,7 @@ export default function VendorProductsPage() {
                                                     {product.isActive ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
                                                 </button>
                                                 <button
-                                                    onClick={() => handleDelete(product._id)}
+                                                    onClick={() => setDeleteProductId(product._id)}
                                                     className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"
                                                     title="Delete"
                                                 >
@@ -312,7 +318,17 @@ export default function VendorProductsPage() {
                 </>
             )}
 
-            <Toast message={toast} onClose={() => setToast('')} />
+            <ConfirmModal
+                open={!!deleteProductId}
+                onClose={() => setDeleteProductId(null)}
+                onConfirm={handleDelete}
+                title="Delete product"
+                message="Are you sure you want to delete this product? This cannot be undone."
+                confirmLabel="Delete"
+                cancelLabel="Cancel"
+                variant="danger"
+                loading={deleteLoading}
+            />
         </div>
     );
 }

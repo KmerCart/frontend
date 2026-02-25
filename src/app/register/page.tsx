@@ -6,9 +6,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Mail, Lock, User, ArrowLeft } from 'lucide-react';
 import authService from '@/services/auth.service';
+import SocialLoginButtons from '@/components/SocialLoginButtons';
+import { useTranslations } from '@/hooks/useTranslations';
 
 export default function RegisterPage() {
     const router = useRouter();
+    const t = useTranslations();
     const [formData, setFormData] = useState({
         firstName: '',
         lastName: '',
@@ -29,14 +32,14 @@ export default function RegisterPage() {
 
         // Validate passwords match
         if (formData.password !== formData.confirmPassword) {
-            setError('Passwords do not match');
+            setError(t('auth.passwordsDoNotMatch'));
             return;
         }
 
         // Validate password strength
         const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,}$/;
         if (!passwordRegex.test(formData.password)) {
-            setError('Password must meet all requirements');
+            setError(t('auth.passwordMustMeetRequirements'));
             return;
         }
 
@@ -50,7 +53,7 @@ export default function RegisterPage() {
             router.push('/');
         } catch (err: any) {
             console.error('Registration error:', err);
-            setError(err.response?.data?.message || 'Registration failed. Please try again.');
+            setError(err.response?.data?.message || t('auth.registrationFailed'));
         } finally {
             setLoading(false);
         }
@@ -79,7 +82,7 @@ export default function RegisterPage() {
                         className="flex items-center space-x-2 text-gray-600 hover:text-allegro-orange transition-colors mb-4"
                     >
                         <ArrowLeft className="h-5 w-5" />
-                        <span>Back to Store</span>
+                        <span>{t('common.backToStore')}</span>
                     </motion.button>
                 </Link>
 
@@ -90,12 +93,16 @@ export default function RegisterPage() {
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.6, delay: 0.2 }}
                     >
-                        <h1 className="text-3xl font-bold text-allegro-orange mb-2">KmerCart</h1>
-                        <h2 className="text-2xl font-bold text-gray-900">Create your account</h2>
+                        <Link href="/" className="inline-block mb-4 group">
+                            <span className="inline-flex p-4 rounded-2xl bg-white shadow-lg ring-2 ring-orange-100 group-hover:shadow-xl group-hover:ring-orange-200 transition-all duration-300">
+                                <img src="/images/kmercart.jpeg" alt="KmerCart" className="h-24 w-24 object-contain mx-auto group-hover:scale-105 transition-transform duration-300" />
+                            </span>
+                        </Link>
+                        <h2 className="text-2xl font-bold text-gray-900">{t('auth.createAccount')}</h2>
                         <p className="mt-2 text-gray-600">
-                            Already have an account?{' '}
+                            {t('auth.alreadyHaveAccount')}{' '}
                             <Link href="/login" className="font-medium text-allegro-orange hover:text-allegro-orange-dark transition-colors">
-                                Sign in here
+                                {t('auth.signInHere')}
                             </Link>
                         </p>
                     </motion.div>
@@ -112,7 +119,7 @@ export default function RegisterPage() {
                         {/* Role Selection */}
                         <div>
                             <label className="block text-sm font-medium text-gray-700 mb-3">
-                                I want to register as:
+                                {t('auth.registerAs')}
                             </label>
                             <div className="grid grid-cols-2 gap-4">
                                 <motion.button
@@ -150,7 +157,7 @@ export default function RegisterPage() {
                         <div className="grid grid-cols-2 gap-4">
                             <div>
                                 <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
-                                    First Name
+                                    {t('auth.firstName')}
                                 </label>
                                 <div className="relative">
                                     <input
@@ -161,7 +168,7 @@ export default function RegisterPage() {
                                         value={formData.firstName}
                                         onChange={handleInputChange}
                                         className="w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-allegro-orange focus:border-transparent outline-none transition-all"
-                                        placeholder="First name"
+                                        placeholder={t('auth.firstNamePlaceholder')}
                                     />
                                     <User className="absolute left-4 top-3.5 h-5 w-5 text-gray-400" />
                                 </div>
@@ -169,7 +176,7 @@ export default function RegisterPage() {
 
                             <div>
                                 <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
-                                    Last Name
+                                    {t('auth.lastName')}
                                 </label>
                                 <div className="relative">
                                     <input
@@ -180,7 +187,7 @@ export default function RegisterPage() {
                                         value={formData.lastName}
                                         onChange={handleInputChange}
                                         className="w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-allegro-orange focus:border-transparent outline-none transition-all"
-                                        placeholder="Last name"
+                                        placeholder={t('auth.lastNamePlaceholder')}
                                     />
                                     <User className="absolute left-4 top-3.5 h-5 w-5 text-gray-400" />
                                 </div>
@@ -190,7 +197,7 @@ export default function RegisterPage() {
                         {/* Email Field */}
                         <div>
                             <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                                Email address
+                                {t('auth.emailAddress')}
                             </label>
                             <div className="relative">
                                 <input
@@ -202,7 +209,7 @@ export default function RegisterPage() {
                                     value={formData.email}
                                     onChange={handleInputChange}
                                     className="w-full px-4 py-3 pl-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-allegro-orange focus:border-transparent outline-none transition-all"
-                                    placeholder="Enter your email"
+                                    placeholder={t('auth.enterEmail')}
                                 />
                                 <Mail className="absolute left-4 top-3.5 h-5 w-5 text-gray-400" />
                             </div>
@@ -211,7 +218,7 @@ export default function RegisterPage() {
                         {/* Password Field */}
                         <div>
                             <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-                                Password
+                                {t('auth.password')}
                             </label>
                             <div className="relative">
                                 <input
@@ -223,7 +230,7 @@ export default function RegisterPage() {
                                     value={formData.password}
                                     onChange={handleInputChange}
                                     className="w-full px-4 py-3 pl-12 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-allegro-orange focus:border-transparent outline-none transition-all"
-                                    placeholder="Create a password"
+                                    placeholder={t('auth.createPassword')}
                                 />
                                 <Lock className="absolute left-4 top-3.5 h-5 w-5 text-gray-400" />
                                 <button
@@ -239,7 +246,7 @@ export default function RegisterPage() {
                         {/* Confirm Password Field */}
                         <div>
                             <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-2">
-                                Confirm Password
+                                {t('auth.confirmPassword')}
                             </label>
                             <div className="relative">
                                 <input
@@ -251,7 +258,7 @@ export default function RegisterPage() {
                                     value={formData.confirmPassword}
                                     onChange={handleInputChange}
                                     className="w-full px-4 py-3 pl-12 pr-12 border border-gray-300 rounded-lg focus:ring-2 focus:ring-allegro-orange focus:border-transparent outline-none transition-all"
-                                    placeholder="Confirm your password"
+                                    placeholder={t('auth.confirmYourPassword')}
                                 />
                                 <Lock className="absolute left-4 top-3.5 h-5 w-5 text-gray-400" />
                                 <button
@@ -273,13 +280,13 @@ export default function RegisterPage() {
 
                         {/* Password Requirements */}
                         <div className="text-sm text-gray-600">
-                            <p className="mb-2">Password must contain:</p>
+                            <p className="mb-2">{t('auth.passwordRequirements')}</p>
                             <ul className="list-disc list-inside space-y-1">
-                                <li>At least 8 characters</li>
-                                <li>One uppercase letter</li>
-                                <li>One lowercase letter</li>
-                                <li>One number</li>
-                                <li>One special character (@, $, !, %, *, ?, &, #)</li>
+                                <li>{t('auth.atLeast8Chars')}</li>
+                                <li>{t('auth.oneUppercase')}</li>
+                                <li>{t('auth.oneLowercase')}</li>
+                                <li>{t('auth.oneNumber')}</li>
+                                <li>{t('auth.oneSpecialChar')}</li>
                             </ul>
                         </div>
 
@@ -294,13 +301,13 @@ export default function RegisterPage() {
                                 className="mt-1 h-4 w-4 text-allegro-orange focus:ring-allegro-orange border-gray-300 rounded"
                             />
                             <label htmlFor="agree-terms" className="ml-2 block text-sm text-gray-700">
-                                I agree to the{' '}
+                                {t('auth.agreeToTerms')}{' '}
                                 <Link href="/terms" className="text-allegro-orange hover:text-allegro-orange-dark transition-colors">
-                                    Terms of Service
+                                    {t('auth.termsOfService')}
                                 </Link>{' '}
-                                and{' '}
+                                {t('common.and')}{' '}
                                 <Link href="/privacy" className="text-allegro-orange hover:text-allegro-orange-dark transition-colors">
-                                    Privacy Policy
+                                    {t('auth.privacyPolicy')}
                                 </Link>
                             </label>
                         </div>
@@ -316,38 +323,22 @@ export default function RegisterPage() {
                                 : 'bg-gray-300 text-gray-500 cursor-not-allowed'
                                 }`}
                         >
-                            {loading ? 'Creating Account...' : 'Create Account'}
+                            {loading ? t('auth.creatingAccount') : t('auth.createAccountButton')}
                         </motion.button>
                     </form>
 
                     {/* Divider */}
                     <div className="mt-6">
-                        <div className="relative">
-                            <div className="absolute inset-0 flex items-center">
+                        <div className="relative h-5">
+                            <div className="absolute inset-0 flex items-center pointer-events-none">
                                 <div className="w-full border-t border-gray-300" />
                             </div>
                             <div className="relative flex justify-center text-sm">
-                                <span className="px-2 bg-white text-gray-500">Or sign up with</span>
+                                <span className="px-2 bg-white text-gray-500">{t('auth.orSignUpWith')}</span>
                             </div>
                         </div>
 
-                        {/* Social Login Buttons */}
-                        <div className="mt-6 grid grid-cols-2 gap-3">
-                            <motion.button
-                                whileHover={{ scale: 1.02 }}
-                                whileTap={{ scale: 0.98 }}
-                                className="w-full inline-flex justify-center py-3 px-4 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-colors"
-                            >
-                                <span>Google</span>
-                            </motion.button>
-                            <motion.button
-                                whileHover={{ scale: 1.02 }}
-                                whileTap={{ scale: 0.98 }}
-                                className="w-full inline-flex justify-center py-3 px-4 border border-gray-300 rounded-lg bg-white text-sm font-medium text-gray-500 hover:bg-gray-50 transition-colors"
-                            >
-                                <span>Facebook</span>
-                            </motion.button>
-                        </div>
+                        <SocialLoginButtons mode="register" googleLabel="Google" />
                     </div>
                 </motion.div>
             </motion.div>

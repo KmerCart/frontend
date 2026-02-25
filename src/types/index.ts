@@ -19,10 +19,17 @@ export interface Product {
 }
 
 export interface Category {
-  id: string;
+  _id: string;
   name: string;
-  icon: string;
-  subcategories?: string[];
+  slug: string;
+  description?: string;
+  parentId?: { _id: string; name: string; slug: string } | null;
+  image?: string;
+  icon?: string;
+  order: number;
+  isActive: boolean;
+  productCount: number;
+  children?: Category[];
 }
 
 export interface CartItem {

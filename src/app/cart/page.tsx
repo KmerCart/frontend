@@ -6,16 +6,19 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
 import authService from '@/services/auth.service';
 import cartApi, { Cart } from '@/services/cartApi';
-import Toast from '@/components/Toast';
+import { useToast } from '@/contexts/ToastContext';
+import ConfirmModal from '@/components/ui/ConfirmModal';
 import { useCartStore } from '@/store/cartStore';
 
 export default function CartPage() {
   const router = useRouter();
   const localItems = useCartStore((s) => s.items);
+  const { success: toastSuccess, error: toastError } = useToast();
   const [cart, setCart] = useState<Cart | null>(null);
   const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState<string | null>(null);
-  const [toast, setToast] = useState('');
+  const [confirmClearOpen, setConfirmClearOpen] = useState(false);
+  const [clearLoading, setClearLoading] = useState(false);
 
   useEffect(() => {
     const user = authService.getCurrentUser();
@@ -86,7 +89,7 @@ export default function CartPage() {
       }
     } catch (error: any) {
       console.error('Failed to fetch cart', error);
-      setToast(error.response?.data?.message || 'Failed to load cart');
+      toastError(error.response?.data?.message || 'Failed to load cart');
     } finally {
       setLoading(false);
     }
@@ -99,7 +102,7 @@ export default function CartPage() {
     if (!item) return;
 
     if (newQuantity > item.productId.stock) {
-      setToast(`Only ${item.productId.stock} items available in stock`);
+      toastError(`Only ${item.productId.stock} items available in stock`);
       return;
     }
 
@@ -137,10 +140,10 @@ export default function CartPage() {
         setCart(mapped);
       }
 
-      setToast('Cart updated');
+      toastSuccess('Cart updated');
     } catch (error: any) {
       console.error('Failed to update quantity', error);
-      setToast(error.response?.data?.message || 'Failed to update cart');
+      toastError(error.response?.data?.message || 'Failed to update cart');
     } finally {
       setUpdating(null);
     }
@@ -179,31 +182,30 @@ export default function CartPage() {
         setCart(mapped);
       }
 
-      setToast('Item removed from cart');
+      toastSuccess('Item removed from cart');
     } catch (error: any) {
       console.error('Failed to remove item', error);
-      setToast(error.response?.data?.message || 'Failed to remove item');
+      toastError(error.response?.data?.message || 'Failed to remove item');
       setUpdating(null);
     }
   }
 
   async function clearAllCart() {
-    if (!confirm('Are you sure you want to clear your entire cart?')) return;
-
     try {
-      setLoading(true);
+      setClearLoading(true);
       if (authService.isAuthenticated()) {
         await cartApi.clearCart();
       } else {
         useCartStore.getState().clearCart();
       }
-      setCart({ ...cart!, items: [] });
-      setToast('Cart cleared');
+      setCart((prev) => (prev ? { ...prev, items: [] } : null));
+      setConfirmClearOpen(false);
+      toastSuccess('Cart cleared');
     } catch (error: any) {
       console.error('Failed to clear cart', error);
-      setToast(error.response?.data?.message || 'Failed to clear cart');
+      toastError(error.response?.data?.message || 'Failed to clear cart');
     } finally {
-      setLoading(false);
+      setClearLoading(false);
     }
   }
 
@@ -265,12 +267,25 @@ export default function CartPage() {
         <div className="flex justify-between items-center mb-8">
           <h1 className="text-3xl font-bold text-gray-900">Shopping Cart</h1>
           {cart.items.length > 0 && (
-            <button
-              onClick={clearAllCart}
-              className="text-red-600 hover:text-red-700 text-sm font-medium"
-            >
-              Clear Cart
-            </button>
+            <>
+              <button
+                onClick={() => setConfirmClearOpen(true)}
+                className="text-red-600 hover:text-red-700 text-sm font-medium"
+              >
+                Clear Cart
+              </button>
+              <ConfirmModal
+                open={confirmClearOpen}
+                onClose={() => setConfirmClearOpen(false)}
+                onConfirm={clearAllCart}
+                title="Clear cart"
+                message="Are you sure you want to clear your entire cart? This cannot be undone."
+                confirmLabel="Clear cart"
+                cancelLabel="Keep items"
+                variant="danger"
+                loading={clearLoading}
+              />
+            </>
           )}
         </div>
 
@@ -399,8 +414,6 @@ export default function CartPage() {
           </div>
         </div>
       </div>
-
-      <Toast message={toast} onClose={() => setToast('')} />
     </div>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { useTranslations } from '@/hooks/useTranslations';
 
 export default function Footer() {
@@ -10,7 +11,15 @@ export default function Footer() {
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                     <div>
-                        <h3 className="text-lg font-semibold mb-4">KmerCart</h3>
+                        <Link href="/" className="inline-flex items-center mb-4 group">
+                            <span className="inline-flex p-2 rounded-lg bg-white/5 ring-1 ring-white/10 group-hover:bg-white/10 group-hover:ring-orange-400/30 transition-all duration-300">
+                                <img
+                                    src="/images/kmercart.jpeg"
+                                    alt="KmerCart"
+                                    className="h-20 w-20 object-contain transition-transform duration-300 group-hover:scale-105"
+                                />
+                            </span>
+                        </Link>
                         <p className="text-gray-300">
                             {t('footer.description')}
                         </p>
@@ -18,27 +27,27 @@ export default function Footer() {
                     <div>
                         <h4 className="font-semibold mb-4">{t('footer.customerService')}</h4>
                         <ul className="space-y-2 text-gray-300">
-                            <li><a href="#" className="hover:text-white transition-colors">{t('footer.helpCenter')}</a></li>
-                            <li><a href="#" className="hover:text-white transition-colors">{t('footer.returnsRefunds')}</a></li>
-                            <li><a href="#" className="hover:text-white transition-colors">{t('footer.shippingInfo')}</a></li>
-                            <li><a href="#" className="hover:text-white transition-colors">{t('footer.contactUs')}</a></li>
+                            <li><Link href="/help" className="hover:text-white transition-colors">{t('footer.helpCenter')}</Link></li>
+                            <li><Link href="/returns" className="hover:text-white transition-colors">{t('footer.returnsRefunds')}</Link></li>
+                            <li><Link href="/help" className="hover:text-white transition-colors">{t('footer.shippingInfo')}</Link></li>
+                            <li><Link href="/help" className="hover:text-white transition-colors">{t('footer.contactUs')}</Link></li>
                         </ul>
                     </div>
                     <div>
                         <h4 className="font-semibold mb-4">{t('footer.company')}</h4>
                         <ul className="space-y-2 text-gray-300">
-                            <li><a href="#" className="hover:text-white transition-colors">{t('footer.aboutUs')}</a></li>
-                            <li><a href="#" className="hover:text-white transition-colors">{t('footer.careers')}</a></li>
-                            <li><a href="#" className="hover:text-white transition-colors">{t('footer.press')}</a></li>
-                            <li><a href="#" className="hover:text-white transition-colors">{t('footer.investors')}</a></li>
+                            <li><Link href="/about" className="hover:text-white transition-colors">{t('footer.aboutUs')}</Link></li>
+                            <li><Link href="/about" className="hover:text-white transition-colors">{t('footer.careers')}</Link></li>
+                            <li><Link href="/about" className="hover:text-white transition-colors">{t('footer.press')}</Link></li>
+                            <li><Link href="/about" className="hover:text-white transition-colors">{t('footer.investors')}</Link></li>
                         </ul>
                     </div>
                     <div>
                         <h4 className="font-semibold mb-4">{t('footer.legal')}</h4>
                         <ul className="space-y-2 text-gray-300">
-                            <li><a href="#" className="hover:text-white transition-colors">{t('footer.privacyPolicy')}</a></li>
-                            <li><a href="#" className="hover:text-white transition-colors">{t('footer.termsOfService')}</a></li>
-                            <li><a href="#" className="hover:text-white transition-colors">{t('footer.cookiePolicy')}</a></li>
+                            <li><Link href="/privacy" className="hover:text-white transition-colors">{t('footer.privacyPolicy')}</Link></li>
+                            <li><Link href="/terms" className="hover:text-white transition-colors">{t('footer.termsOfService')}</Link></li>
+                            <li><Link href="/privacy" className="hover:text-white transition-colors">{t('footer.cookiePolicy')}</Link></li>
                         </ul>
                     </div>
                 </div>
