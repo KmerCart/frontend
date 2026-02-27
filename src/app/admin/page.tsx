@@ -49,7 +49,7 @@ export default function AdminDashboard() {
   }
 
   const mainCards = [
-    { label: 'Total Revenue', value: `${(stats.totalRevenue || 0).toLocaleString()} CFA`, icon: DollarSign, color: 'bg-gradient-to-br from-orange-500 to-amber-500' },
+    { label: 'Total Revenue', value: `${(stats.totalRevenue || 0).toLocaleString()} CFA`, icon: DollarSign, color: 'bg-gradient-to-br from-green-600 to-emerald-500' },
     { label: 'Total Orders', value: (stats.totalOrders || 0).toLocaleString(), icon: Package, color: 'bg-gradient-to-br from-blue-500 to-blue-600' },
     { label: 'Total Products', value: (stats.totalProducts || 0).toLocaleString(), icon: ShoppingBag, color: 'bg-gradient-to-br from-emerald-500 to-emerald-600' },
     { label: 'Total Users', value: (stats.totalUsers || 0).toLocaleString(), icon: Users, color: 'bg-gradient-to-br from-purple-500 to-purple-600' },

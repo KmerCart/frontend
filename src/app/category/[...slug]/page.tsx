@@ -177,7 +177,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                 <div className="flex gap-3 mt-2">
                     <button
                         onClick={() => window.location.reload()}
-                        className="px-6 py-2 bg-allegro-orange text-white rounded-lg hover:bg-orange-600 transition-colors"
+                        className="px-6 py-2 bg-allegro-orange text-white rounded-lg hover:bg-green-700 transition-colors"
                     >
                         Retry
                     </button>

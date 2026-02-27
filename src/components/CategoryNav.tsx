@@ -125,7 +125,7 @@ export default function CategoryNav() {
                                             href={`/category/${category.slug}`}
                                             className={`flex items-center space-x-2 px-4 py-2 text-sm font-medium rounded-lg transition-all whitespace-nowrap ${
                                                 activeCategory === category.slug
-                                                    ? 'text-allegro-orange bg-orange-50'
+                                                    ? 'text-allegro-orange bg-green-50'
                                                     : 'text-gray-700 hover:text-allegro-orange hover:bg-gray-50'
                                             }`}
                                         >

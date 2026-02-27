@@ -92,7 +92,7 @@ export default function AdminOrdersPage() {
       render: (item) => (
         <Link
           href={`/admin/orders/${item._id}`}
-          className="flex items-center gap-1 text-xs px-3 py-1.5 text-allegro-orange rounded-md font-medium hover:bg-orange-50 transition"
+          className="flex items-center gap-1 text-xs px-3 py-1.5 text-allegro-orange rounded-md font-medium hover:bg-green-50 transition"
         >
           <Eye className="w-3.5 h-3.5" /> View
         </Link>

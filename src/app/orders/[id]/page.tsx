@@ -167,7 +167,7 @@ export default function OrderDetailPage() {
           </p>
           <Link
             href="/orders"
-            className="inline-block bg-allegro-orange text-white px-8 py-3 rounded-lg font-medium hover:bg-orange-600 transition-colors"
+            className="inline-block bg-allegro-orange text-white px-8 py-3 rounded-lg font-medium hover:bg-green-700 transition-colors"
           >
             View All Orders
           </Link>
@@ -184,7 +184,7 @@ export default function OrderDetailPage() {
         {/* Back Button */}
         <Link
           href="/orders"
-          className="inline-flex items-center text-allegro-orange hover:text-orange-600 mb-6"
+          className="inline-flex items-center text-allegro-orange hover:text-green-700 mb-6"
         >
           ← Back to Orders
         </Link>

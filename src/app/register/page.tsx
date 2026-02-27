@@ -94,7 +94,7 @@ export default function RegisterPage() {
                         transition={{ duration: 0.6, delay: 0.2 }}
                     >
                         <Link href="/" className="inline-block mb-4 group">
-                            <span className="inline-flex p-4 rounded-2xl bg-white shadow-lg ring-2 ring-orange-100 group-hover:shadow-xl group-hover:ring-orange-200 transition-all duration-300">
+                            <span className="inline-flex p-4 rounded-2xl bg-white shadow-lg ring-2 ring-green-100 group-hover:shadow-xl group-hover:ring-green-300 transition-all duration-300">
                                 <img src="/images/kmercart.jpeg" alt="KmerCart" className="h-24 w-24 object-contain mx-auto group-hover:scale-105 transition-transform duration-300" />
                             </span>
                         </Link>
@@ -129,7 +129,7 @@ export default function RegisterPage() {
                                     onClick={() => setFormData({ ...formData, role: 'customer' })}
                                     className={`p-4 border-2 rounded-lg text-center transition-all ${
                                         formData.role === 'customer'
-                                            ? 'border-allegro-orange bg-orange-50 text-allegro-orange'
+                                            ? 'border-allegro-orange bg-green-50 text-allegro-orange'
                                             : 'border-gray-300 hover:border-gray-400'
                                     }`}
                                 >
@@ -143,7 +143,7 @@ export default function RegisterPage() {
                                     onClick={() => setFormData({ ...formData, role: 'vendor' })}
                                     className={`p-4 border-2 rounded-lg text-center transition-all ${
                                         formData.role === 'vendor'
-                                            ? 'border-allegro-orange bg-orange-50 text-allegro-orange'
+                                            ? 'border-allegro-orange bg-green-50 text-allegro-orange'
                                             : 'border-gray-300 hover:border-gray-400'
                                     }`}
                                 >

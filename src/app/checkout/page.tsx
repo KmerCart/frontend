@@ -451,7 +451,7 @@ export default function CheckoutPage() {
               <button
                 onClick={handlePlaceOrder}
                 disabled={placing}
-                className="w-full mt-6 bg-allegro-orange text-white py-3 rounded-lg font-medium hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full mt-6 bg-allegro-orange text-white py-3 rounded-lg font-medium hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {placing ? 'Placing Order...' : 'Place Order'}
               </button>

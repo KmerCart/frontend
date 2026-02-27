@@ -94,7 +94,7 @@ export default function VendorProductsPage() {
                 </div>
                 <Link
                     href="/vendor/products/new"
-                    className="bg-allegro-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600 font-medium"
+                    className="bg-allegro-orange text-white px-6 py-2 rounded-lg hover:bg-green-700 font-medium"
                 >
                     Add New Product
                 </Link>
@@ -167,7 +167,7 @@ export default function VendorProductsPage() {
                     {!search && !statusFilter && (
                         <Link
                             href="/vendor/products/new"
-                            className="inline-flex items-center bg-allegro-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600"
+                            className="inline-flex items-center bg-allegro-orange text-white px-6 py-2 rounded-lg hover:bg-green-700"
                         >
                             Add Your First Product
                         </Link>

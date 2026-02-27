@@ -195,7 +195,7 @@ export default function AdminCouponsPage() {
         </div>
         <button
           onClick={() => { setShowForm(true); setEditingId(null); resetForm(); }}
-          className="flex items-center gap-2 px-4 py-2 bg-allegro-orange text-white rounded-lg hover:bg-orange-600 transition text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2 bg-allegro-orange text-white rounded-lg hover:bg-green-700 transition text-sm font-medium"
         >
           <Plus className="w-4 h-4" /> Create Coupon
         </button>
@@ -274,7 +274,7 @@ export default function AdminCouponsPage() {
               <div className="flex justify-end gap-2 mt-4">
                 <button onClick={() => setShowForm(false)} className="px-4 py-2 text-sm text-gray-600 border border-gray-200 rounded-lg hover:bg-gray-50 transition">Cancel</button>
                 <button onClick={handleSubmit} disabled={!formData.code || !formData.value || !formData.startDate || !formData.endDate}
-                  className="flex items-center gap-1.5 px-4 py-2 text-sm bg-allegro-orange text-white rounded-lg hover:bg-orange-600 disabled:opacity-50 transition font-medium">
+                  className="flex items-center gap-1.5 px-4 py-2 text-sm bg-allegro-orange text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition font-medium">
                   <Save className="w-4 h-4" /> {editingId ? 'Update' : 'Create'}
                 </button>
               </div>

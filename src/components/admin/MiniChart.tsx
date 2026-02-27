@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import { AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
 
-const COLORS = ['#F97316', '#3B82F6', '#10B981', '#8B5CF6', '#EF4444', '#F59E0B', '#06B6D4', '#EC4899'];
+const COLORS = ['#16a34a', '#3B82F6', '#10B981', '#8B5CF6', '#EF4444', '#F59E0B', '#06B6D4', '#EC4899'];
 
 interface ChartCardProps {
   title: string;
@@ -47,8 +47,8 @@ export function RevenueChart({ data }: RevenueChartProps) {
       <AreaChart data={formatted} margin={{ top: 5, right: 5, left: -20, bottom: 0 }}>
         <defs>
           <linearGradient id="revenueGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="5%" stopColor="#F97316" stopOpacity={0.15} />
-            <stop offset="95%" stopColor="#F97316" stopOpacity={0} />
+            <stop offset="5%" stopColor="#16a34a" stopOpacity={0.15} />
+            <stop offset="95%" stopColor="#16a34a" stopOpacity={0} />
           </linearGradient>
         </defs>
         <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
@@ -60,7 +60,7 @@ export function RevenueChart({ data }: RevenueChartProps) {
           formatter={(value) => [`${Number(value ?? 0).toLocaleString()} CFA`, 'Revenue']}
           labelStyle={{ fontWeight: 600, fontSize: 12 }}
         />
-        <Area type="monotone" dataKey="revenue" stroke="#F97316" strokeWidth={2} fill="url(#revenueGradient)" />
+        <Area type="monotone" dataKey="revenue" stroke="#16a34a" strokeWidth={2} fill="url(#revenueGradient)" />
       </AreaChart>
     </ResponsiveContainer>
   );

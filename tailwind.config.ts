@@ -9,14 +9,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        'allegro-orange': '#ff5a00',
-        'allegro-orange-dark': '#e54900',
-        'allegro-gray': '#f5f5f5',
-        'allegro-dark-gray': '#333333',
-        'krakow-orange': '#ff5a00',
-        'krakow-orange-dark': '#e54900',
-        'krakow-gray': '#f5f5f5',
-        'krakow-dark-gray': '#333333',
+        'allegro-orange': '#16a34a',
+        'allegro-orange-dark': '#15803d',
+        'allegro-gray': '#f0fdf4',
+        'allegro-dark-gray': '#1c2e22',
+        'krakow-orange': '#16a34a',
+        'krakow-orange-dark': '#15803d',
+        'krakow-gray': '#f0fdf4',
+        'krakow-dark-gray': '#1c2e22',
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui'],

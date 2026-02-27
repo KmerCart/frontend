@@ -12,7 +12,7 @@ export default function Footer() {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
                     <div>
                         <Link href="/" className="inline-flex items-center mb-4 group">
-                            <span className="inline-flex p-2 rounded-lg bg-white/5 ring-1 ring-white/10 group-hover:bg-white/10 group-hover:ring-orange-400/30 transition-all duration-300">
+                            <span className="inline-flex p-2 rounded-lg bg-white/5 ring-1 ring-white/10 group-hover:bg-white/10 group-hover:ring-green-500/30 transition-all duration-300">
                                 <img
                                     src="/images/kmercart.jpeg"
                                     alt="KmerCart"

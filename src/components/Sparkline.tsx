@@ -1,6 +1,6 @@
 import React from 'react';
 
-export default function Sparkline({ data = [], width = 120, height = 30, stroke = '#ff6200' }: { data?: number[]; width?: number; height?: number; stroke?: string }) {
+export default function Sparkline({ data = [], width = 120, height = 30, stroke = '#16a34a' }: { data?: number[]; width?: number; height?: number; stroke?: string }) {
     if (!data || data.length === 0) return null;
     const max = Math.max(...data);
     const min = Math.min(...data);

@@ -74,7 +74,7 @@ export default function Header() {
     };
 
     return (
-        <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+        <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-[60]">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="flex items-center justify-between h-16">
                     {/* Logo */}
@@ -82,7 +82,7 @@ export default function Header() {
                         <motion.div
                             whileHover={{ scale: 1.08 }}
                             whileTap={{ scale: 0.98 }}
-                            className="relative p-1.5 rounded-lg bg-white shadow-md ring-1 ring-orange-100 hover:shadow-lg hover:ring-orange-200 transition-all duration-300"
+                            className="relative p-1.5 rounded-lg bg-white shadow-md ring-1 ring-green-100 hover:shadow-lg hover:ring-green-300 transition-all duration-300"
                         >
                             <img
                                 src="/images/kmercart.jpeg"

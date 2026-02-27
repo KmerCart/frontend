@@ -116,13 +116,13 @@ export default function WishlistPage() {
             <button
               onClick={handleAddAllToCart}
               disabled={addingAll}
-              className="flex items-center gap-2 px-4 py-2 bg-allegro-orange text-white rounded-lg hover:bg-orange-600 transition disabled:opacity-50"
+              className="flex items-center gap-2 px-4 py-2 bg-allegro-orange text-white rounded-lg hover:bg-green-700 transition disabled:opacity-50"
             >
               <ShoppingCart className="w-4 h-4" />
               {addingAll ? 'Adding...' : 'Add all to cart'}
             </button>
           )}
-          <Link href="/" className="flex items-center gap-2 text-allegro-orange hover:text-orange-600 transition">
+          <Link href="/" className="flex items-center gap-2 text-allegro-orange hover:text-green-700 transition">
             <ArrowLeft className="w-4 h-4" />
             Continue Shopping
           </Link>
@@ -143,7 +143,7 @@ export default function WishlistPage() {
           <p className="text-gray-500 mb-6">Save items you love and want to buy later</p>
           <Link
             href="/"
-            className="inline-flex items-center px-6 py-3 bg-allegro-orange text-white rounded-lg hover:bg-orange-600 transition font-medium"
+            className="inline-flex items-center px-6 py-3 bg-allegro-orange text-white rounded-lg hover:bg-green-700 transition font-medium"
           >
             Browse Products
           </Link>
@@ -193,7 +193,7 @@ export default function WishlistPage() {
                       <button
                         onClick={() => handleAddToCart(item)}
                         disabled={!inStock}
-                        className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-allegro-orange text-white text-sm rounded-lg hover:bg-orange-600 transition disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-allegro-orange text-white text-sm rounded-lg hover:bg-green-700 transition disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         <ShoppingCart className="w-4 h-4" />
                         Add to Cart

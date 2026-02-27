@@ -55,9 +55,9 @@ export default function AboutPage() {
         </p>
       </div>
 
-      <div className="bg-gradient-to-r from-allegro-orange to-orange-600 rounded-xl p-8 text-white text-center">
+      <div className="bg-gradient-to-r from-allegro-orange to-green-700 rounded-xl p-8 text-white text-center">
         <h2 className="text-2xl font-bold mb-3">Want to sell on KmerCart?</h2>
-        <p className="text-orange-100 mb-6">Join our growing community of vendors and reach thousands of customers.</p>
+        <p className="text-green-100 mb-6">Join our growing community of vendors and reach thousands of customers.</p>
         <Link href="/register" className="inline-block px-8 py-3 bg-white text-allegro-orange font-semibold rounded-lg hover:bg-gray-100 transition">
           Become a Vendor
         </Link>

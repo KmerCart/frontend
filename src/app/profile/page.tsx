@@ -261,7 +261,7 @@ export default function ProfilePage() {
                     {!editing ? (
                       <button
                         onClick={() => setEditing(true)}
-                        className="flex items-center gap-2 text-allegro-orange hover:text-orange-600 transition"
+                        className="flex items-center gap-2 text-allegro-orange hover:text-green-700 transition"
                       >
                         <Edit2 className="w-4 h-4" />
                         Edit
@@ -277,7 +277,7 @@ export default function ProfilePage() {
                         <button
                           onClick={handleSaveProfile}
                           disabled={saving}
-                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-white bg-allegro-orange rounded-lg hover:bg-orange-600 disabled:opacity-50"
+                          className="flex items-center gap-1 px-3 py-1.5 text-sm text-white bg-allegro-orange rounded-lg hover:bg-green-700 disabled:opacity-50"
                         >
                           <Save className="w-3 h-3" /> {saving ? 'Saving...' : 'Save'}
                         </button>
@@ -424,7 +424,7 @@ export default function ProfilePage() {
                     </div>
                     <button
                       onClick={handleChangePassword}
-                      className="px-6 py-2.5 bg-allegro-orange text-white rounded-lg hover:bg-orange-600 transition font-medium"
+                      className="px-6 py-2.5 bg-allegro-orange text-white rounded-lg hover:bg-green-700 transition font-medium"
                     >
                       Change Password
                     </button>

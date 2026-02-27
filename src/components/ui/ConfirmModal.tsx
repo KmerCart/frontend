@@ -30,7 +30,7 @@ const variantStyles: Record<ConfirmVariant, { icon: typeof AlertTriangle; confir
   },
   default: {
     icon: Info,
-    confirmClass: 'bg-allegro-orange hover:bg-orange-600 text-white',
+    confirmClass: 'bg-allegro-orange hover:bg-green-700 text-white',
   },
 };
 
@@ -92,7 +92,7 @@ export default function ConfirmModal({
               <div className="flex gap-4">
                 <div className={`flex-shrink-0 w-10 h-10 rounded-full flex items-center justify-center ${
                   variant === 'danger' ? 'bg-red-100 text-red-600' :
-                  variant === 'warning' ? 'bg-amber-100 text-amber-600' : 'bg-orange-100 text-allegro-orange'
+                  variant === 'warning' ? 'bg-amber-100 text-amber-600' : 'bg-green-100 text-allegro-orange'
                 }`}>
                   <Icon className="w-5 h-5" />
                 </div>

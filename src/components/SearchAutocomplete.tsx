@@ -118,7 +118,7 @@ export default function SearchAutocomplete({
 
             <button
               type="submit"
-              className="bg-allegro-orange text-white p-2 rounded-lg hover:bg-orange-600 transition-colors"
+              className="bg-allegro-orange text-white p-2 rounded-lg hover:bg-green-700 transition-colors"
             >
               <Search className="h-4 w-4" />
             </button>
@@ -189,7 +189,7 @@ export default function SearchAutocomplete({
                   router.push(`/search?q=${encodeURIComponent(query)}`);
                   setIsOpen(false);
                 }}
-                className="text-sm text-allegro-orange hover:text-orange-600 font-medium"
+                className="text-sm text-allegro-orange hover:text-green-700 font-medium"
               >
                 View all results for &quot;{query}&quot;
               </button>

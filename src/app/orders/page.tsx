@@ -134,7 +134,7 @@ export default function OrdersPage() {
             </p>
             <Link
               href="/"
-              className="inline-block bg-allegro-orange text-white px-8 py-3 rounded-lg font-medium hover:bg-orange-600 transition-colors"
+              className="inline-block bg-allegro-orange text-white px-8 py-3 rounded-lg font-medium hover:bg-green-700 transition-colors"
             >
               Start Shopping
             </Link>
@@ -195,7 +195,7 @@ export default function OrdersPage() {
                       <p className="text-xl font-bold text-gray-900">${order.total.toFixed(2)}</p>
                     </div>
                     <div className="flex items-center gap-4">
-                      <Link href={`/orders/${order._id}`} className="text-allegro-orange font-medium hover:text-orange-600">
+                      <Link href={`/orders/${order._id}`} className="text-allegro-orange font-medium hover:text-green-700">
                         View Details →
                       </Link>
                     </div>

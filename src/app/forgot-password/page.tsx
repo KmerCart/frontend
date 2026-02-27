@@ -50,7 +50,7 @@ export default function ForgotPasswordPage() {
         {/* Header */}
         <div className="text-center">
           <Link href="/" className="inline-block mb-4 group">
-            <span className="inline-flex p-4 rounded-2xl bg-white shadow-lg ring-2 ring-orange-100 group-hover:shadow-xl group-hover:ring-orange-200 transition-all duration-300">
+            <span className="inline-flex p-4 rounded-2xl bg-white shadow-lg ring-2 ring-green-100 group-hover:shadow-xl group-hover:ring-green-300 transition-all duration-300">
               <img src="/images/kmercart.jpeg" alt="KmerCart" className="h-24 w-24 object-contain mx-auto group-hover:scale-105 transition-transform duration-300" />
             </span>
           </Link>

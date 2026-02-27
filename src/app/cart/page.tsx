@@ -249,7 +249,7 @@ export default function CartPage() {
             </p>
             <Link
               href="/"
-              className="inline-block bg-allegro-orange text-white px-8 py-3 rounded-lg font-medium hover:bg-orange-600 transition-colors"
+              className="inline-block bg-allegro-orange text-white px-8 py-3 rounded-lg font-medium hover:bg-green-700 transition-colors"
             >
               Continue Shopping
             </Link>
@@ -399,7 +399,7 @@ export default function CartPage() {
 
               <button
                 onClick={() => router.push('/checkout')}
-                className="w-full bg-allegro-orange text-white py-3 rounded-lg font-medium hover:bg-orange-600 transition-colors mb-3"
+                className="w-full bg-allegro-orange text-white py-3 rounded-lg font-medium hover:bg-green-700 transition-colors mb-3"
               >
                 Proceed to Checkout
               </button>

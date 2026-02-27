@@ -19,11 +19,11 @@ export default function HeroSection() {
   const t = useTranslations();
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-br from-allegro-orange via-orange-500 to-amber-600 text-white">
+    <section className="relative overflow-hidden bg-gradient-to-br from-green-700 via-emerald-600 to-teal-500 text-white">
       {/* Decorative background elements */}
       <div className="absolute inset-0 opacity-20">
         <div className="absolute -left-40 -top-40 h-80 w-80 rounded-full bg-white/30 blur-3xl" />
-        <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-amber-400/20 blur-3xl" />
+        <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-emerald-400/20 blur-3xl" />
         <div className="absolute right-1/4 top-1/4 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
       </div>
       <div

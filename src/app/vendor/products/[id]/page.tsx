@@ -610,7 +610,7 @@ export default function EditProductPage() {
                     </button>
                     <button
                         type="submit"
-                        className="px-6 py-2 bg-allegro-orange text-white rounded hover:bg-orange-600 disabled:opacity-50"
+                        className="px-6 py-2 bg-allegro-orange text-white rounded hover:bg-green-700 disabled:opacity-50"
                         disabled={saving}
                     >
                         {saving ? 'Saving...' : 'Save Changes'}

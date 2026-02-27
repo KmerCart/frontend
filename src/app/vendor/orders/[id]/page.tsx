@@ -148,7 +148,7 @@ export default function OrderDetailPage() {
                             setNewStatus(order.status);
                             setShowStatusModal(true);
                         }}
-                        className="bg-allegro-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600"
+                        className="bg-allegro-orange text-white px-6 py-2 rounded-lg hover:bg-green-700"
                     >
                         Update Status
                     </button>
@@ -404,7 +404,7 @@ export default function OrderDetailPage() {
                             </button>
                             <button
                                 onClick={handleUpdateStatus}
-                                className="px-4 py-2 bg-allegro-orange text-white rounded hover:bg-orange-600 disabled:opacity-50"
+                                className="px-4 py-2 bg-allegro-orange text-white rounded hover:bg-green-700 disabled:opacity-50"
                                 disabled={updating}
                             >
                                 {updating ? 'Updating...' : 'Update Status'}

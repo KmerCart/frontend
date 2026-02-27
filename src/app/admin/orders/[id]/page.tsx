@@ -98,7 +98,7 @@ export default function AdminOrderDetailPage() {
       <div className="min-h-screen bg-gray-50 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <h1 className="text-3xl font-bold text-gray-900 mb-4">Order Not Found</h1>
-          <Link href="/admin/orders" className="inline-block bg-allegro-orange text-white px-8 py-3 rounded-lg font-medium hover:bg-orange-600">
+          <Link href="/admin/orders" className="inline-block bg-allegro-orange text-white px-8 py-3 rounded-lg font-medium hover:bg-green-700">
             Back to Orders
           </Link>
         </div>
@@ -109,7 +109,7 @@ export default function AdminOrderDetailPage() {
   return (
     <div className="min-h-screen bg-gray-50 py-8">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <Link href="/admin/orders" className="inline-flex items-center text-allegro-orange hover:text-orange-600 mb-6">
+        <Link href="/admin/orders" className="inline-flex items-center text-allegro-orange hover:text-green-700 mb-6">
           ← Back to Orders
         </Link>
 
@@ -202,7 +202,7 @@ export default function AdminOrderDetailPage() {
               <button
                 onClick={handleUpdateStatus}
                 disabled={updating || newStatus === order.status}
-                className="w-full bg-allegro-orange text-white py-3 rounded-lg font-medium hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full bg-allegro-orange text-white py-3 rounded-lg font-medium hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {updating ? 'Updating...' : 'Update Status'}
               </button>

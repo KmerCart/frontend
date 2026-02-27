@@ -234,7 +234,7 @@ export default function VendorOrdersPage() {
                                                 </div>
                                                 <Link
                                                     href={`/vendor/orders/${order._id}`}
-                                                    className="bg-allegro-orange text-white px-4 py-2 rounded hover:bg-orange-600"
+                                                    className="bg-allegro-orange text-white px-4 py-2 rounded hover:bg-green-700"
                                                 >
                                                     View Details
                                                 </Link>

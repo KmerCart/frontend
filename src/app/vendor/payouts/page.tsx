@@ -95,7 +95,7 @@ export default function VendorPayoutsPage() {
               <p className="text-sm text-gray-500">Available Balance</p>
               <p className="text-2xl font-bold text-allegro-orange">{(earnings?.availableBalance || 0).toLocaleString()} CFA</p>
             </div>
-            <div className="bg-orange-100 p-3 rounded-lg"><ArrowUpRight className="w-6 h-6 text-allegro-orange" /></div>
+            <div className="bg-green-100 p-3 rounded-lg"><ArrowUpRight className="w-6 h-6 text-allegro-orange" /></div>
           </div>
         </motion.div>
       </div>
@@ -114,7 +114,7 @@ export default function VendorPayoutsPage() {
           <button
             onClick={handleRequestPayout}
             disabled={requesting || !requestAmount}
-            className="px-6 py-2 bg-allegro-orange text-white rounded-lg hover:bg-orange-600 transition disabled:opacity-50"
+            className="px-6 py-2 bg-allegro-orange text-white rounded-lg hover:bg-green-700 transition disabled:opacity-50"
           >
             {requesting ? 'Requesting...' : 'Request'}
           </button>

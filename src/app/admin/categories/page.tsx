@@ -134,7 +134,7 @@ export default function AdminCategoriesPage() {
               setEditingId(null);
               setFormData({ name: '', description: '', parentId: '', image: '', icon: '' });
             }}
-            className="flex items-center gap-2 px-4 py-2 bg-allegro-orange text-white rounded-lg hover:bg-orange-600 transition text-sm font-medium"
+            className="flex items-center gap-2 px-4 py-2 bg-allegro-orange text-white rounded-lg hover:bg-green-700 transition text-sm font-medium"
           >
             <Plus className="w-4 h-4" /> Add Category
           </button>
@@ -146,7 +146,7 @@ export default function AdminCategoriesPage() {
         <StatCard label="Root Categories" value={rootCategories.length} icon={FolderTree} color="bg-blue-500" delay={0} />
         <StatCard label="Total Categories" value={categories.length} icon={FolderTree} color="bg-purple-500" delay={1} />
         <StatCard label="Active" value={activeCategories} icon={ShoppingBag} color="bg-emerald-500" delay={2} />
-        <StatCard label="Total Products" value={totalProducts} icon={Package} color="bg-orange-500" delay={3} />
+        <StatCard label="Total Products" value={totalProducts} icon={Package} color="bg-green-600" delay={3} />
       </div>
 
       {/* Form */}
@@ -227,7 +227,7 @@ export default function AdminCategoriesPage() {
                 <button
                   onClick={handleSubmit}
                   disabled={!formData.name.trim()}
-                  className="flex items-center gap-1.5 px-4 py-2 text-sm bg-allegro-orange text-white rounded-lg hover:bg-orange-600 disabled:opacity-50 transition font-medium"
+                  className="flex items-center gap-1.5 px-4 py-2 text-sm bg-allegro-orange text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition font-medium"
                 >
                   <Save className="w-4 h-4" /> {editingId ? 'Update' : 'Create'}
                 </button>
@@ -289,7 +289,7 @@ export default function AdminCategoriesPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                      <button onClick={() => handleEdit(cat)} className="p-1.5 text-gray-400 hover:text-allegro-orange rounded-md hover:bg-orange-50 transition">
+                      <button onClick={() => handleEdit(cat)} className="p-1.5 text-gray-400 hover:text-allegro-orange rounded-md hover:bg-green-50 transition">
                         <Edit2 className="w-3.5 h-3.5" />
                       </button>
                       <button onClick={() => setDeactivateCategoryId(cat._id)} className="p-1.5 text-gray-400 hover:text-red-500 rounded-md hover:bg-red-50 transition">
@@ -317,7 +317,7 @@ export default function AdminCategoriesPage() {
                               <span className="text-xs text-gray-400">{child.productCount || 0} products</span>
                             </div>
                             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition">
-                              <button onClick={() => handleEdit(child)} className="p-1 text-gray-400 hover:text-allegro-orange rounded hover:bg-orange-50 transition">
+                              <button onClick={() => handleEdit(child)} className="p-1 text-gray-400 hover:text-allegro-orange rounded hover:bg-green-50 transition">
                                 <Edit2 className="w-3 h-3" />
                               </button>
                               <button onClick={() => setDeactivateCategoryId(child._id)} className="p-1 text-gray-400 hover:text-red-500 rounded hover:bg-red-50 transition">

@@ -163,7 +163,7 @@ export default function ImageUpload({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={uploading}
-            className="aspect-square border-2 border-dashed border-gray-300 rounded-lg hover:border-allegro-orange hover:bg-orange-50 transition-colors flex flex-col items-center justify-center gap-2 text-gray-500 hover:text-allegro-orange disabled:opacity-50 disabled:cursor-not-allowed"
+            className="aspect-square border-2 border-dashed border-gray-300 rounded-lg hover:border-allegro-orange hover:bg-green-50 transition-colors flex flex-col items-center justify-center gap-2 text-gray-500 hover:text-allegro-orange disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {uploading ? (
               <>

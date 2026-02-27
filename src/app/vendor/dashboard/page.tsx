@@ -175,13 +175,13 @@ export default function VendorDashboardPage() {
                         <>
                             <Link
                                 href="/vendor/products"
-                                className="bg-white border border-allegro-orange text-allegro-orange px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-orange-50"
+                                className="bg-white border border-allegro-orange text-allegro-orange px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-green-50"
                             >
                                 Manage Products
                             </Link>
                             <Link
                                 href="/vendor/orders"
-                                className="bg-white border border-allegro-orange text-allegro-orange px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-orange-50"
+                                className="bg-white border border-allegro-orange text-allegro-orange px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-green-50"
                             >
                                 View Orders
                             </Link>
@@ -189,7 +189,7 @@ export default function VendorDashboardPage() {
                     )}
                     <button
                         onClick={() => { setEditing((s) => !s); }}
-                        className="bg-white border border-allegro-orange text-allegro-orange px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-orange-50"
+                        className="bg-white border border-allegro-orange text-allegro-orange px-4 py-2 rounded-lg font-medium shadow-sm hover:bg-green-50"
                     >
                         {editing ? 'Cancel' : (profileForm?.businessName ? 'Edit Profile' : 'Setup Profile')}
                     </button>
@@ -262,7 +262,7 @@ export default function VendorDashboardPage() {
                                 <h2 className="font-semibold">Your Products</h2>
                                 <Link
                                     href="/vendor/products/new"
-                                    className="text-sm bg-allegro-orange text-white px-3 py-1.5 rounded hover:bg-orange-600"
+                                    className="text-sm bg-allegro-orange text-white px-3 py-1.5 rounded hover:bg-green-700"
                                 >
                                     Add Product
                                 </Link>
@@ -461,7 +461,7 @@ export default function VendorDashboardPage() {
                                     <button
                                         onClick={saveProfile}
                                         disabled={saving}
-                                        className="mt-2 w-full bg-allegro-orange text-white py-2 rounded hover:bg-orange-600 disabled:opacity-50"
+                                        className="mt-2 w-full bg-allegro-orange text-white py-2 rounded hover:bg-green-700 disabled:opacity-50"
                                     >
                                         {saving ? 'Saving...' : 'Save Profile'}
                                     </button>

@@ -11,9 +11,9 @@
 }
 
 :root {
-  --brand: #ff6200; /* primary */
-  --brand-dark: #e54900;
-  --page-bg: #f7f7f8;
+  --brand: #16a34a;
+  --brand-dark: #15803d;
+  --page-bg: #f5f9f6;
   --card-bg: #ffffff;
   --muted: #6b7280;
   --border: #e9e9ea;
@@ -37,7 +37,6 @@ body {
   background: var(--page-bg);
 }
 
-/* Stat card */
 .stat-card {
   background: var(--card-bg);
   border: 1px solid var(--border);
@@ -60,7 +59,7 @@ body {
 }
 
 .focus-ring:focus {
-  outline: 3px solid rgba(255,98,0,0.12);
+  outline: 3px solid rgba(22,163,74,0.12);
   outline-offset: 2px;
 }
 

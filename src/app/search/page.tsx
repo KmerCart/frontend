@@ -177,7 +177,7 @@ function SearchContent() {
             <div className="flex items-end gap-2">
               <button
                 onClick={applyFilters}
-                className="px-6 py-2 bg-allegro-orange text-white rounded-lg hover:bg-orange-600 transition"
+                className="px-6 py-2 bg-allegro-orange text-white rounded-lg hover:bg-green-700 transition"
               >
                 Apply
               </button>

@@ -90,7 +90,7 @@ export default function NotificationsPage() {
         {unreadCount > 0 && (
           <button
             onClick={handleMarkAllAsRead}
-            className="flex items-center gap-2 text-sm text-allegro-orange hover:text-orange-600 transition"
+            className="flex items-center gap-2 text-sm text-allegro-orange hover:text-green-700 transition"
           >
             <CheckCheck className="w-4 h-4" /> Mark all as read
           </button>
@@ -145,7 +145,7 @@ export default function NotificationsPage() {
           {hasMore && (
             <button
               onClick={() => setPage(page + 1)}
-              className="w-full py-3 text-sm text-allegro-orange hover:text-orange-600 transition"
+              className="w-full py-3 text-sm text-allegro-orange hover:text-green-700 transition"
             >
               Load more
             </button>
