@@ -237,15 +237,35 @@ export default function VendorProductsPage() {
                                         </td>
                                         <td className="px-4 py-3">
                                             <div className="flex flex-col gap-1">
-                                                <span
-                                                    className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                                                        product.isActive
-                                                            ? 'bg-green-100 text-green-800'
-                                                            : 'bg-gray-100 text-gray-800'
-                                                    }`}
-                                                >
-                                                    {product.isActive ? 'Active' : 'Inactive'}
-                                                </span>
+                                                {product.approvalStatus === 'pending' ? (
+                                                    <span
+                                                        className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-amber-100 text-amber-800"
+                                                        title="Hidden from customers until an admin approves it"
+                                                    >
+                                                        Pending approval
+                                                    </span>
+                                                ) : product.approvalStatus === 'rejected' ? (
+                                                    <>
+                                                        <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
+                                                            Rejected
+                                                        </span>
+                                                        {product.rejectionReason && (
+                                                            <span className="text-xs text-red-700 max-w-[180px]" title="Edit the product to resubmit it for approval">
+                                                                {product.rejectionReason}
+                                                            </span>
+                                                        )}
+                                                    </>
+                                                ) : (
+                                                    <span
+                                                        className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
+                                                            product.isActive
+                                                                ? 'bg-green-100 text-green-800'
+                                                                : 'bg-gray-100 text-gray-800'
+                                                        }`}
+                                                    >
+                                                        {product.isActive ? 'Active' : 'Inactive'}
+                                                    </span>
+                                                )}
                                                 {product.stock === 0 && (
                                                     <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-red-100 text-red-800">
                                                         Out of Stock
@@ -267,17 +287,20 @@ export default function VendorProductsPage() {
                                                 >
                                                     <Pencil className="h-4 w-4" />
                                                 </Link>
-                                                <button
-                                                    onClick={() => handleToggleActive(product)}
-                                                    className={`p-2 rounded-lg transition-colors ${
-                                                        product.isActive
-                                                            ? 'text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50'
-                                                            : 'text-green-600 hover:text-green-800 hover:bg-green-50'
-                                                    }`}
-                                                    title={product.isActive ? 'Deactivate' : 'Activate'}
-                                                >
-                                                    {product.isActive ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
-                                                </button>
+                                                {/* Only approved products can be switched on/off by the vendor */}
+                                                {(product.approvalStatus ?? 'approved') === 'approved' && (
+                                                    <button
+                                                        onClick={() => handleToggleActive(product)}
+                                                        className={`p-2 rounded-lg transition-colors ${
+                                                            product.isActive
+                                                                ? 'text-yellow-600 hover:text-yellow-800 hover:bg-yellow-50'
+                                                                : 'text-green-600 hover:text-green-800 hover:bg-green-50'
+                                                        }`}
+                                                        title={product.isActive ? 'Deactivate' : 'Activate'}
+                                                    >
+                                                        {product.isActive ? <PowerOff className="h-4 w-4" /> : <Power className="h-4 w-4" />}
+                                                    </button>
+                                                )}
                                                 <button
                                                     onClick={() => setDeleteProductId(product._id)}
                                                     className="p-2 text-red-600 hover:text-red-800 hover:bg-red-50 rounded-lg transition-colors"

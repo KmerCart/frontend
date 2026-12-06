@@ -52,6 +52,9 @@ export interface Product {
   tags: string[];
   isFeatured: boolean;
   isActive: boolean;
+  /** Admin moderation state; missing on products created before moderation (treated as approved) */
+  approvalStatus?: 'pending' | 'approved' | 'rejected';
+  rejectionReason?: string;
   rating: number;
   reviewCount: number;
   totalSales: number;

@@ -124,7 +124,7 @@ export default function NewProductPage() {
             };
 
             await vendorApi.createProduct(productData);
-            setToast('Product created successfully!');
+            setToast('Product submitted! It will be visible to customers once an admin approves it.');
 
             // Redirect to dashboard after a short delay
             setTimeout(() => {
@@ -506,18 +506,11 @@ export default function NewProductPage() {
                 <div className="space-y-4">
                     <h2 className="text-xl font-semibold border-b pb-2">Status</h2>
 
-                    <div className="flex items-center gap-6">
-                        <label className="flex items-center">
-                            <input
-                                type="checkbox"
-                                name="isActive"
-                                checked={formData.isActive}
-                                onChange={handleChange}
-                                className="mr-2"
-                            />
-                            <span className="text-sm">Active (visible to customers)</span>
-                        </label>
+                    <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                        New products are reviewed by an admin and become visible to customers once approved.
+                    </p>
 
+                    <div className="flex items-center gap-6">
                         <label className="flex items-center">
                             <input
                                 type="checkbox"

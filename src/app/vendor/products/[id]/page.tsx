@@ -175,7 +175,11 @@ export default function EditProductPage() {
             };
 
             await vendorApi.updateProduct(productId, productData);
-            setToast('Product updated successfully!');
+            setToast(
+                product?.approvalStatus === 'rejected'
+                    ? 'Product resubmitted for admin approval'
+                    : 'Product updated successfully!'
+            );
 
             setTimeout(() => {
                 router.push('/vendor/products');
@@ -575,17 +579,32 @@ export default function EditProductPage() {
                 <div className="space-y-4">
                     <h2 className="text-xl font-semibold border-b pb-2">Status</h2>
 
+                    {product?.approvalStatus === 'pending' && (
+                        <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+                            Waiting for admin approval. This product becomes visible to customers once it is approved.
+                        </p>
+                    )}
+                    {product?.approvalStatus === 'rejected' && (
+                        <p className="text-sm text-red-800 bg-red-50 border border-red-200 rounded-lg px-3 py-2">
+                            Rejected by admin{product.rejectionReason ? `: ${product.rejectionReason}` : '.'}{' '}
+                            Saving your changes resubmits it for approval.
+                        </p>
+                    )}
+
                     <div className="flex items-center gap-6">
-                        <label className="flex items-center">
-                            <input
-                                type="checkbox"
-                                name="isActive"
-                                checked={formData.isActive}
-                                onChange={handleChange}
-                                className="mr-2"
-                            />
-                            <span className="text-sm">Active (visible to customers)</span>
-                        </label>
+                        {/* Vendors can only switch visibility on/off once the product is approved */}
+                        {(product?.approvalStatus ?? 'approved') === 'approved' && (
+                            <label className="flex items-center">
+                                <input
+                                    type="checkbox"
+                                    name="isActive"
+                                    checked={formData.isActive}
+                                    onChange={handleChange}
+                                    className="mr-2"
+                                />
+                                <span className="text-sm">Active (visible to customers)</span>
+                            </label>
+                        )}
 
                         <label className="flex items-center">
                             <input

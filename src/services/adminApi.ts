@@ -60,11 +60,28 @@ const adminApi = {
   },
 
   // Products
-  async getProducts(page = 1, limit = 20, search?: string, featured?: boolean) {
+  async getProducts(
+    page = 1,
+    limit = 20,
+    search?: string,
+    featured?: boolean,
+    approvalStatus?: 'pending' | 'approved' | 'rejected',
+  ) {
     const params = new URLSearchParams({ page: String(page), limit: String(limit) });
     if (search) params.append('search', search);
     if (featured !== undefined) params.append('featured', String(featured));
+    if (approvalStatus) params.append('approvalStatus', approvalStatus);
     const response = await api.get(`/admin/products?${params}`);
+    return response.data;
+  },
+
+  async approveProduct(productId: string) {
+    const response = await api.patch(`/admin/products/${productId}/approve`);
+    return response.data;
+  },
+
+  async rejectProduct(productId: string, reason: string) {
+    const response = await api.patch(`/admin/products/${productId}/reject`, { reason });
     return response.data;
   },
 

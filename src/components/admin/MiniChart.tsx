@@ -147,7 +147,8 @@ const DEFAULT_STATUS_COLORS: Record<string, string> = {
   active: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
   inactive: 'bg-red-50 text-red-700 ring-red-200',
   approved: 'bg-emerald-50 text-emerald-700 ring-emerald-200',
-  admin: 'bg-red-50 text-red-700 ring-red-200',
+  rejected: 'bg-red-50 text-red-700 ring-red-200',
+  admin:'bg-red-50 text-red-700 ring-red-200',
   vendor: 'bg-purple-50 text-purple-700 ring-purple-200',
   customer: 'bg-blue-50 text-blue-700 ring-blue-200',
 };
