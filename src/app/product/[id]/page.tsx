@@ -7,6 +7,7 @@ import { notFound, useRouter } from 'next/navigation';
 import { Star, ShoppingCart, Heart, Truck, Shield, RotateCcw } from 'lucide-react';
 import { useCartStore } from '@/store/cartStore';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { useTranslations } from '@/hooks/useTranslations';
 import { addRecentlyViewed } from '@/hooks/useRecentlyViewed';
 import ProductCard from '@/components/ProductCard';
@@ -25,6 +26,7 @@ export default function ProductPage({ params }: ProductPageProps) {
     const [selectedImage, setSelectedImage] = useState(0);
     const [quantity, setQuantity] = useState(1);
     const { currentLocale } = useLanguage();
+    const { formatPrice } = useCurrency();
     const t = useTranslations();
 
     const addItem = useCartStore((state) => state.addItem);
@@ -106,21 +108,8 @@ export default function ProductPage({ params }: ProductPageProps) {
     }
 
     const handleAddToCart = () => {
-        for (let i = 0; i < quantity; i++) {
-            addItem(product);
-        }
-    };
-
-    const formatPrice = (price: number) => {
-        try {
-            return new Intl.NumberFormat(currentLocale === 'fr' ? 'fr-FR' : 'en-US', {
-                style: 'currency',
-                currency: 'CFA',
-            }).format(price);
-        } catch {
-            const number = new Intl.NumberFormat(currentLocale === 'fr' ? 'fr-FR' : 'en-US').format(price);
-            return `${number} CFA`;
-        }
+        // One request with the full quantity (parallel single adds created duplicate cart lines)
+        addItem(product, quantity);
     };
 
     return (

@@ -6,7 +6,7 @@ import cartApi from '@/services/cartApi';
 
 interface CartStore {
   items: CartItem[];
-  addItem: (product: Product) => Promise<void>;
+  addItem: (product: Product, quantity?: number) => Promise<void>;
   removeItem: (productId: string) => Promise<void>;
   updateQuantity: (productId: string, quantity: number) => Promise<void>;
   clearCart: () => void;
@@ -19,7 +19,8 @@ export const useCartStore = create<CartStore>()(
     (set, get) => ({
       items: [],
       
-      addItem: async (product: Product) => {
+      addItem: async (product: Product, quantity: number = 1) => {
+        const qty = Math.max(1, Math.floor(quantity));
         // Deterministic product id normalization to avoid duplicates
         const pid = (product as any).id || (product as any)._id || (product as any).slug || (product as any).title || '';
         const normalizedProduct = {
@@ -29,7 +30,7 @@ export const useCartStore = create<CartStore>()(
         // If user is authenticated, add to server cart and then sync local store
         if (authService.isAuthenticated()) {
           try {
-            const serverCart = await cartApi.addItem(product.id, 1);
+            const serverCart = await cartApi.addItem(product.id, qty);
             // Map server cart to local shape
             const mapped = (serverCart.items || []).map((si: any) => ({
               product: {
@@ -68,13 +69,13 @@ export const useCartStore = create<CartStore>()(
           set({
             items: items.map(item =>
               (item.product as any).id === pid
-                ? { ...item, quantity: item.quantity + 1 }
+                ? { ...item, quantity: item.quantity + qty }
                 : item
             )
           });
         } else {
           set({
-            items: [...items, { product: normalizedProduct, quantity: 1 }]
+            items: [...items, { product: normalizedProduct, quantity: qty }]
           });
         }
       },

@@ -8,6 +8,7 @@ import authService from '@/services/auth.service';
 import ordersApi, { Order } from '@/services/ordersApi';
 import ConfirmModal from '@/components/ui/ConfirmModal';
 import { useToast } from '@/contexts/ToastContext';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-800',
@@ -26,6 +27,7 @@ const paymentStatusColors: Record<string, string> = {
 };
 
 export default function OrderDetailPage() {
+  const { formatPrice } = useCurrency();
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
@@ -242,12 +244,12 @@ export default function OrderDetailPage() {
                         {item.productId?.name || 'Product'}
                       </h3>
                       <p className="text-sm text-gray-600 mt-1">
-                        Quantity: {item.quantity} × ${item.price.toFixed(2)}
+                        Quantity: {item.quantity} × {formatPrice(item.price)}
                       </p>
                     </div>
                     <div className="text-right">
                       <p className="font-semibold text-gray-900">
-                        ${(item.price * item.quantity).toFixed(2)}
+                        {formatPrice(item.price * item.quantity)}
                       </p>
                     </div>
                   </div>
@@ -305,25 +307,25 @@ export default function OrderDetailPage() {
               <div className="space-y-3">
                 <div className="flex justify-between text-gray-600">
                   <span>Subtotal</span>
-                  <span>${order.subtotal.toFixed(2)}</span>
+                  <span>{formatPrice(order.subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Tax ({(order.taxRate * 100).toFixed(0)}%)</span>
-                  <span>${order.tax.toFixed(2)}</span>
+                  <span>{formatPrice(order.tax)}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Shipping</span>
-                  <span>${order.shippingCost.toFixed(2)}</span>
+                  {order.shippingCost > 0 ? <span>{formatPrice(order.shippingCost)}</span> : <span className="text-green-600 font-medium">Free</span>}
                 </div>
                 {order.discount > 0 && (
                   <div className="flex justify-between text-green-600">
                     <span>Discount</span>
-                    <span>-${order.discount.toFixed(2)}</span>
+                    <span>-{formatPrice(order.discount)}</span>
                   </div>
                 )}
                 <div className="border-t pt-3 flex justify-between text-lg font-bold">
                   <span>Total</span>
-                  <span className="text-allegro-orange">${order.total.toFixed(2)}</span>
+                  <span className="text-allegro-orange">{formatPrice(order.total)}</span>
                 </div>
               </div>
             </motion.div>

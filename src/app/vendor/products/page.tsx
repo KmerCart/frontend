@@ -8,8 +8,10 @@ import authService from '@/services/auth.service';
 import vendorApi, { Product } from '@/services/vendorApi';
 import ConfirmModal from '@/components/ui/ConfirmModal';
 import { useToast } from '@/contexts/ToastContext';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function VendorProductsPage() {
+    const { formatPrice } = useCurrency();
     const router = useRouter();
     const { success: toastSuccess, error: toastError } = useToast();
     const [products, setProducts] = useState<Product[]>([]);
@@ -215,10 +217,10 @@ export default function VendorProductsPage() {
                                         <td className="px-4 py-3 text-sm text-gray-700">{product.sku}</td>
                                         <td className="px-4 py-3">
                                             <div className="text-sm">
-                                                <div className="font-medium">${product.price.toFixed(2)}</div>
+                                                <div className="font-medium">{formatPrice(product.price)}</div>
                                                 {product.originalPrice && (
                                                     <div className="text-xs text-gray-500 line-through">
-                                                        ${product.originalPrice.toFixed(2)}
+                                                        {formatPrice(product.originalPrice)}
                                                     </div>
                                                 )}
                                             </div>

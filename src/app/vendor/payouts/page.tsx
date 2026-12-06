@@ -3,24 +3,30 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { DollarSign, Clock, CheckCircle, XCircle, ArrowUpRight } from 'lucide-react';
+import { Banknote, Clock, CheckCircle, XCircle, ArrowUpRight } from 'lucide-react';
 import api from '@/services/api';
 import authService from '@/services/auth.service';
+import { useCurrency } from '@/contexts/CurrencyContext';
+import { useToast } from '@/contexts/ToastContext';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-700',
   processing: 'bg-blue-100 text-blue-700',
   completed: 'bg-green-100 text-green-700',
+  failed: 'bg-red-100 text-red-700',
   rejected: 'bg-red-100 text-red-700',
 };
 
 export default function VendorPayoutsPage() {
+  const { formatPrice } = useCurrency();
+  const { success: toastSuccess, error: toastError } = useToast();
   const router = useRouter();
   const [earnings, setEarnings] = useState<any>(null);
   const [payouts, setPayouts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [requestAmount, setRequestAmount] = useState('');
   const [requesting, setRequesting] = useState(false);
+
+  const availableBalance = earnings?.availableBalance ?? earnings?.netAmount ?? 0;
 
   useEffect(() => {
     const user = authService.getCurrentUser();
@@ -30,28 +36,30 @@ export default function VendorPayoutsPage() {
 
   const fetchData = async () => {
     try {
-      const [earningsRes, payoutsRes] = await Promise.all([
+      // Load independently so one failing request doesn't blank the whole page
+      const [earningsRes, payoutsRes] = await Promise.allSettled([
         api.get('/payouts/earnings'),
-        api.get('/payouts/my'),
+        api.get('/payouts/my-payouts'),
       ]);
-      setEarnings(earningsRes.data);
-      setPayouts(payoutsRes.data.payouts || payoutsRes.data || []);
-    } catch (error) {
-      console.error('Failed to fetch payout data', error);
+      if (earningsRes.status === 'fulfilled') setEarnings(earningsRes.value.data);
+      else console.error('Failed to fetch earnings', earningsRes.reason);
+      if (payoutsRes.status === 'fulfilled') setPayouts(payoutsRes.value.data.payouts || []);
+      else console.error('Failed to fetch payout history', payoutsRes.reason);
     } finally {
       setLoading(false);
     }
   };
 
+  // The backend always pays out the full available balance (all delivered, unpaid orders).
   const handleRequestPayout = async () => {
-    if (!requestAmount || parseFloat(requestAmount) <= 0) return;
+    if (availableBalance <= 0) return;
     setRequesting(true);
     try {
-      await api.post('/payouts/request', { amount: parseFloat(requestAmount) });
-      setRequestAmount('');
+      await api.post('/payouts/request');
+      toastSuccess(`Payout of ${formatPrice(availableBalance)} requested`);
       fetchData();
     } catch (error: any) {
-      alert(error.response?.data?.message || 'Failed to request payout');
+      toastError(error.response?.data?.message || 'Failed to request payout');
     } finally {
       setRequesting(false);
     }
@@ -75,16 +83,16 @@ export default function VendorPayoutsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Total Earnings</p>
-              <p className="text-2xl font-bold text-gray-900">{(earnings?.totalEarnings || 0).toLocaleString()} CFA</p>
+              <p className="text-2xl font-bold text-gray-900">{formatPrice(earnings?.totalEarnings || 0)}</p>
             </div>
-            <div className="bg-green-100 p-3 rounded-lg"><DollarSign className="w-6 h-6 text-green-600" /></div>
+            <div className="bg-green-100 p-3 rounded-lg"><Banknote className="w-6 h-6 text-green-600" /></div>
           </div>
         </motion.div>
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }} className="bg-white rounded-xl shadow-sm p-6">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Paid Out</p>
-              <p className="text-2xl font-bold text-gray-900">{(earnings?.totalPaidOut || 0).toLocaleString()} CFA</p>
+              <p className="text-2xl font-bold text-gray-900">{formatPrice(earnings?.totalPaidOut || 0)}</p>
             </div>
             <div className="bg-blue-100 p-3 rounded-lg"><CheckCircle className="w-6 h-6 text-blue-600" /></div>
           </div>
@@ -93,7 +101,7 @@ export default function VendorPayoutsPage() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-500">Available Balance</p>
-              <p className="text-2xl font-bold text-allegro-orange">{(earnings?.availableBalance || 0).toLocaleString()} CFA</p>
+              <p className="text-2xl font-bold text-allegro-orange">{formatPrice(availableBalance)}</p>
             </div>
             <div className="bg-green-100 p-3 rounded-lg"><ArrowUpRight className="w-6 h-6 text-allegro-orange" /></div>
           </div>
@@ -102,21 +110,27 @@ export default function VendorPayoutsPage() {
 
       {/* Request Payout */}
       <div className="bg-white rounded-xl shadow-sm p-6 mb-8">
-        <h3 className="font-semibold text-gray-900 mb-4">Request Payout</h3>
-        <div className="flex gap-4 max-w-md">
-          <input
-            type="number"
-            value={requestAmount}
-            onChange={(e) => setRequestAmount(e.target.value)}
-            placeholder="Amount (CFA)"
-            className="flex-1 border border-gray-300 rounded-lg px-4 py-2 focus:outline-none focus:ring-2 focus:ring-allegro-orange"
-          />
+        <h3 className="font-semibold text-gray-900 mb-2">Request Payout</h3>
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div className="text-sm text-gray-600 space-y-1">
+            {availableBalance > 0 ? (
+              <p>
+                Withdraw your available balance of <span className="font-semibold text-gray-900">{formatPrice(availableBalance)}</span>{' '}
+                from {earnings?.pendingOrderCount || 0} delivered order(s), after the {Math.round((earnings?.commissionRate || 0) * 100)}% platform commission.
+              </p>
+            ) : (
+              <p>No balance available yet. Earnings become available once your orders are delivered.</p>
+            )}
+            {(earnings?.pendingPayoutAmount || 0) > 0 && (
+              <p className="text-yellow-700">{formatPrice(earnings.pendingPayoutAmount)} already requested and awaiting processing.</p>
+            )}
+          </div>
           <button
             onClick={handleRequestPayout}
-            disabled={requesting || !requestAmount}
-            className="px-6 py-2 bg-allegro-orange text-white rounded-lg hover:bg-green-700 transition disabled:opacity-50"
+            disabled={requesting || availableBalance <= 0}
+            className="px-6 py-2 bg-allegro-orange text-white rounded-lg hover:bg-green-700 transition disabled:opacity-50 whitespace-nowrap"
           >
-            {requesting ? 'Requesting...' : 'Request'}
+            {requesting ? 'Requesting...' : `Request ${formatPrice(availableBalance)}`}
           </button>
         </div>
       </div>
@@ -128,7 +142,7 @@ export default function VendorPayoutsPage() {
         </div>
         {payouts.length === 0 ? (
           <div className="p-12 text-center">
-            <DollarSign className="w-12 h-12 text-gray-300 mx-auto mb-4" />
+            <Banknote className="w-12 h-12 text-gray-300 mx-auto mb-4" />
             <p className="text-gray-500">No payout requests yet</p>
           </div>
         ) : (
@@ -146,13 +160,13 @@ export default function VendorPayoutsPage() {
                 {payouts.map((payout) => (
                   <tr key={payout._id} className="hover:bg-gray-50">
                     <td className="px-6 py-4 text-sm text-gray-500">{new Date(payout.createdAt).toLocaleDateString()}</td>
-                    <td className="px-6 py-4 text-sm font-medium text-gray-900">{payout.amount?.toLocaleString()} CFA</td>
+                    <td className="px-6 py-4 text-sm font-medium text-gray-900">{formatPrice(payout.amount)}</td>
                     <td className="px-6 py-4">
                       <span className={`text-xs px-2 py-1 rounded-full capitalize ${statusColors[payout.status] || 'bg-gray-100 text-gray-700'}`}>
                         {payout.status}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-sm text-gray-500">{payout.adminNote || '—'}</td>
+                    <td className="px-6 py-4 text-sm text-gray-500">{payout.notes || '—'}</td>
                   </tr>
                 ))}
               </tbody>

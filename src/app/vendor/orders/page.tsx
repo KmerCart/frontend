@@ -6,8 +6,10 @@ import Link from 'next/link';
 import authService from '@/services/auth.service';
 import vendorApi, { Order } from '@/services/vendorApi';
 import Toast from '@/components/Toast';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function VendorOrdersPage() {
+    const { formatPrice } = useCurrency();
     const router = useRouter();
     const [orders, setOrders] = useState<Order[]>([]);
     const [loading, setLoading] = useState(true);
@@ -206,10 +208,10 @@ export default function VendorOrdersPage() {
                                                         <div className="flex-1">
                                                             <p className="text-sm font-medium">{item.name}</p>
                                                             <p className="text-xs text-gray-500">
-                                                                Qty: {item.quantity} × ${item.price.toFixed(2)}
+                                                                Qty: {item.quantity} × {formatPrice(item.price)}
                                                             </p>
                                                         </div>
-                                                        <div className="text-sm font-medium">${item.total.toFixed(2)}</div>
+                                                        <div className="text-sm font-medium">{formatPrice(item.total)}</div>
                                                     </div>
                                                 ))}
                                             </div>
@@ -230,7 +232,7 @@ export default function VendorOrdersPage() {
                                             <div className="flex items-center gap-4">
                                                 <div className="text-right">
                                                     <p className="text-xs text-gray-500">Your Total</p>
-                                                    <p className="text-lg font-bold text-allegro-orange">${vendorTotal.toFixed(2)}</p>
+                                                    <p className="text-lg font-bold text-allegro-orange">{formatPrice(vendorTotal)}</p>
                                                 </div>
                                                 <Link
                                                     href={`/vendor/orders/${order._id}`}

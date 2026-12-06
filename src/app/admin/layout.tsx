@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
 import {
-  LayoutDashboard, Users, Store, Package, ShoppingBag, Ticket, RotateCcw, FolderTree, ChevronLeft, LogOut, Menu, X
+  LayoutDashboard, Users, Store, Package, ShoppingBag, Ticket, RotateCcw, FolderTree, ChevronLeft, LogOut, Menu, X, Settings
 } from 'lucide-react';
 import authService from '@/services/auth.service';
 
@@ -17,6 +17,7 @@ const navItems = [
   { href: '/admin/categories', label: 'Categories', icon: FolderTree },
   { href: '/admin/coupons', label: 'Coupons', icon: Ticket },
   { href: '/admin/returns', label: 'Returns', icon: RotateCcw },
+  { href: '/admin/settings', label: 'Settings', icon: Settings },
 ];
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

@@ -11,8 +11,10 @@ import {
 } from 'lucide-react';
 import api from '@/services/api';
 import authService from '@/services/auth.service';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function ProfilePage() {
+  const { formatPrice } = useCurrency();
   const router = useRouter();
   const [user, setUser] = useState<any>(null);
   const [stats, setStats] = useState<any>(null);
@@ -193,7 +195,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-gray-500">Total Spent</span>
-                  <span className="font-semibold">{Number(stats.totalSpent).toLocaleString()} CFA</span>
+                  <span className="font-semibold">{formatPrice(Number(stats.totalSpent))}</span>
                 </div>
               </div>
             </motion.div>

@@ -6,8 +6,10 @@ import { Star, StarOff, RefreshCw, Package } from 'lucide-react';
 import adminApi from '@/services/adminApi';
 import { DataTable, StatusBadge } from '@/components/admin';
 import type { Column } from '@/components/admin';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function AdminProductsPage() {
+  const { formatPrice } = useCurrency();
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -99,7 +101,7 @@ export default function AdminProductsPage() {
       sortable: true,
       render: (item) => (
         <span className="text-sm font-medium text-gray-900 tabular-nums">
-          {(item.price || 0).toLocaleString()} CFA
+          {formatPrice(item.price || 0)}
         </span>
       ),
     },

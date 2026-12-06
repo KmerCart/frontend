@@ -12,12 +12,14 @@ import ProductCard from '@/components/ProductCard';
 import productsApi, { Product as ApiProduct } from '@/services/productsApi';
 import categoriesApi from '@/services/categoriesApi';
 import { Product, Category } from '@/types';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface CategoryPageProps {
     params: { slug: string[] };
 }
 
 export default function CategoryPage({ params }: CategoryPageProps) {
+    const { formatPrice } = useCurrency();
     const categorySlug = params?.slug?.[0] ?? '';
     const subcategorySlug = params?.slug?.[1];
 
@@ -418,7 +420,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                                             <p className="text-gray-600 text-sm mb-2">{t('product.by')} {product.seller.name}</p>
                                             <div className="flex items-center space-x-4">
                                                 <span className="text-xl font-bold text-gray-900">
-                                                    {product.price} CFA
+                                                    {formatPrice(product.price)}
                                                 </span>
                                                 <div className="flex items-center space-x-1">
                                                     <span className="text-yellow-400">★</span>

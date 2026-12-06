@@ -2,12 +2,14 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { RotateCcw, CheckCircle, XCircle, Clock, DollarSign } from 'lucide-react';
+import { RotateCcw, CheckCircle, XCircle, Clock, Banknote } from 'lucide-react';
 import adminApi from '@/services/adminApi';
 import { DataTable, StatCard, StatusBadge } from '@/components/admin';
 import type { Column } from '@/components/admin';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function AdminReturnsPage() {
+  const { formatPrice } = useCurrency();
   const [returns, setReturns] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -97,7 +99,7 @@ export default function AdminReturnsPage() {
       label: 'Refund',
       render: (item) => (
         <span className="text-sm font-semibold text-gray-900 tabular-nums">
-          {(item.refundAmount || 0).toLocaleString()} CFA
+          {formatPrice(item.refundAmount || 0)}
         </span>
       ),
     },
@@ -142,7 +144,7 @@ export default function AdminReturnsPage() {
               disabled={actioningId === item._id}
               className="flex items-center gap-1 text-xs px-2.5 py-1.5 bg-blue-50 text-blue-700 rounded-md font-medium hover:bg-blue-100 transition disabled:opacity-50"
             >
-              <DollarSign className="w-3.5 h-3.5" /> Refund
+              <Banknote className="w-3.5 h-3.5" /> Refund
             </button>
           )}
         </div>
@@ -161,7 +163,7 @@ export default function AdminReturnsPage() {
         <StatCard label="Total Returns" value={total} icon={RotateCcw} color="bg-indigo-500" delay={0} />
         <StatCard label="Pending" value={statusCounts.pending || 0} icon={Clock} color="bg-amber-500" delay={1} />
         <StatCard label="Approved" value={statusCounts.approved || 0} icon={CheckCircle} color="bg-blue-500" delay={2} />
-        <StatCard label="Refunded" value={statusCounts.refunded || 0} icon={DollarSign} color="bg-emerald-500" delay={3} />
+        <StatCard label="Refunded" value={statusCounts.refunded || 0} icon={Banknote} color="bg-emerald-500" delay={3} />
       </div>
 
       <DataTable

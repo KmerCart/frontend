@@ -9,8 +9,10 @@ import cartApi, { Cart } from '@/services/cartApi';
 import { useToast } from '@/contexts/ToastContext';
 import ConfirmModal from '@/components/ui/ConfirmModal';
 import { useCartStore } from '@/store/cartStore';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function CartPage() {
+  const { formatPrice } = useCurrency();
   const router = useRouter();
   const localItems = useCartStore((s) => s.items);
   const { success: toastSuccess, error: toastError } = useToast();
@@ -219,7 +221,7 @@ export default function CartPage() {
       0
     );
     const tax = subtotal * 0.08;
-    const shipping = 5;
+    const shipping = 0; // Free shipping on all orders
     const total = subtotal + tax + shipping;
 
     return { subtotal, tax, shipping, total };
@@ -348,10 +350,10 @@ export default function CartPage() {
 
                         <div className="text-right">
                           <p className="text-xl font-bold text-gray-900">
-                            ${(item.price * item.quantity).toFixed(2)}
+                            {formatPrice(item.price * item.quantity)}
                           </p>
                           <p className="text-sm text-gray-500">
-                            ${item.price.toFixed(2)} each
+                            {formatPrice(item.price)} each
                           </p>
                         </div>
                       </div>
@@ -381,19 +383,19 @@ export default function CartPage() {
               <div className="space-y-3 mb-6">
                 <div className="flex justify-between text-gray-600">
                   <span>Subtotal ({cart.items.length} items)</span>
-                  <span>${totals.subtotal.toFixed(2)}</span>
+                  <span>{formatPrice(totals.subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Tax (8%)</span>
-                  <span>${totals.tax.toFixed(2)}</span>
+                  <span>{formatPrice(totals.tax)}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                   <span>Shipping</span>
-                  <span>${totals.shipping.toFixed(2)}</span>
+                  {totals.shipping > 0 ? <span>{formatPrice(totals.shipping)}</span> : <span className="text-green-600 font-medium">Free</span>}
                 </div>
                 <div className="flex justify-between text-lg font-bold border-t pt-2">
                   <span>Total</span>
-                  <span className="text-allegro-orange">${totals.total.toFixed(2)}</span>
+                  <span className="text-allegro-orange">{formatPrice(totals.total)}</span>
                 </div>
               </div>
 

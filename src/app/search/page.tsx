@@ -7,6 +7,7 @@ import { Search, SlidersHorizontal, X, ChevronDown } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 import productsApi, { Product as ApiProduct } from '@/services/productsApi';
 import { Product } from '@/types';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 function transformProduct(p: ApiProduct): Product {
   return {
@@ -30,6 +31,7 @@ function transformProduct(p: ApiProduct): Product {
 }
 
 function SearchContent() {
+  const { currency } = useCurrency();
   const searchParams = useSearchParams();
   const router = useRouter();
   const query = searchParams.get('q') || '';
@@ -155,7 +157,7 @@ function SearchContent() {
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Min Price (CFA)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Min Price ({currency.symbol})</label>
               <input
                 type="number"
                 value={minPrice}
@@ -165,7 +167,7 @@ function SearchContent() {
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Max Price (CFA)</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">Max Price ({currency.symbol})</label>
               <input
                 type="number"
                 value={maxPrice}

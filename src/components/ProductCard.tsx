@@ -8,6 +8,7 @@ import { Star, ShoppingCart, Heart, ChevronLeft, ChevronRight, Eye } from 'lucid
 import { Product } from '@/types';
 import { useCartStore } from '@/store/cartStore';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { useCurrency } from '@/contexts/CurrencyContext';
 import { useTranslations } from '@/hooks/useTranslations';
 
 interface ProductCardProps {
@@ -17,6 +18,7 @@ interface ProductCardProps {
 export default function ProductCard({ product }: ProductCardProps) {
     const addItem = useCartStore((state) => state.addItem);
     const { currentLocale } = useLanguage();
+    const { formatPrice } = useCurrency();
     const t = useTranslations();
     const [imageError, setImageError] = useState(false);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
@@ -63,18 +65,6 @@ export default function ProductCard({ product }: ProductCardProps) {
         event.stopPropagation();
         setCurrentImageIndex(index);
     }, []);
-
-    const formatPrice = (price: number) => {
-        try {
-            return new Intl.NumberFormat(currentLocale === 'fr' ? 'fr-FR' : 'en-US', {
-                style: 'currency',
-                currency: 'CFA',
-            }).format(price);
-        } catch {
-            const number = new Intl.NumberFormat(currentLocale === 'fr' ? 'fr-FR' : 'en-US').format(price);
-            return `${number} CFA`;
-        }
-    };
 
     const discountPercent = product.originalPrice
         ? Math.round(((product.originalPrice - product.price) / product.originalPrice) * 100)

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import authService from '@/services/auth.service';
@@ -9,6 +9,7 @@ import ordersApi, { ShippingAddress } from '@/services/ordersApi';
 import api from '@/services/api';
 import Toast from '@/components/Toast';
 import { useCartStore } from '@/store/cartStore';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface SavedAddress {
   _id?: string;
@@ -24,6 +25,7 @@ interface SavedAddress {
 }
 
 export default function CheckoutPage() {
+  const { formatPrice } = useCurrency();
   const router = useRouter();
   const localItems = useCartStore((s) => s.items);
   const [user, setUser] = useState<any>(null);
@@ -47,7 +49,19 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState('cash_on_delivery');
   const [sameAsBilling, setSameAsBilling] = useState(true);
 
+  // Set once an order is placed: clearing the cart afterwards must not re-run the
+  // "cart is empty" check below, which would bounce the user away from their confirmation.
+  const orderPlacedRef = useRef(false);
+  const emptyCartRedirectRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Cancel a pending "cart is empty" redirect if the user leaves the page first
+  useEffect(() => () => {
+    if (emptyCartRedirectRef.current) clearTimeout(emptyCartRedirectRef.current);
+  }, []);
+
   useEffect(() => {
+    if (orderPlacedRef.current) return;
+
     const currentUser = authService.getCurrentUser();
     if (!currentUser) {
       router.push('/login?redirect=/checkout');
@@ -120,7 +134,8 @@ export default function CheckoutPage() {
       } else {
         if (!cartData || !cartData.items || cartData.items.length === 0) {
           setToast('Your cart is empty');
-          setTimeout(() => router.push('/'), 2000);
+          if (emptyCartRedirectRef.current) clearTimeout(emptyCartRedirectRef.current);
+          emptyCartRedirectRef.current = setTimeout(() => router.push('/'), 2000);
           return;
         }
         setCart(cartData);
@@ -141,7 +156,7 @@ export default function CheckoutPage() {
       0
     );
     const tax = subtotal * 0.08; // 8% tax
-    const shipping = 5; // Flat rate shipping
+    const shipping = 0; // Free shipping on all orders (also enforced by the API)
     const total = subtotal + tax + shipping;
 
     return { subtotal, tax, shipping, total };
@@ -162,11 +177,10 @@ export default function CheckoutPage() {
         paymentMethod,
         shippingAddress,
         billingAddress: sameAsBilling ? shippingAddress : undefined,
-        shippingCost: calculateTotals().shipping,
-        discount: 0,
       };
 
       const order = await ordersApi.createOrder(orderData);
+      orderPlacedRef.current = true;
 
       // Store a session fallback for the created order so the details page can show it
       try {
@@ -424,7 +438,7 @@ export default function CheckoutPage() {
                       <p className="text-sm font-medium truncate">{item.productId.name}</p>
                       <p className="text-sm text-gray-500">Qty: {item.quantity}</p>
                     </div>
-                    <p className="text-sm font-medium">${(item.price * item.quantity).toFixed(2)}</p>
+                    <p className="text-sm font-medium">{formatPrice(item.price * item.quantity)}</p>
                   </div>
                 ))}
               </div>
@@ -432,19 +446,19 @@ export default function CheckoutPage() {
               <div className="border-t pt-4 space-y-2">
                 <div className="flex justify-between text-sm">
                   <span>Subtotal</span>
-                  <span>${totals.subtotal.toFixed(2)}</span>
+                  <span>{formatPrice(totals.subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span>Tax (8%)</span>
-                  <span>${totals.tax.toFixed(2)}</span>
+                  <span>{formatPrice(totals.tax)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
                   <span>Shipping</span>
-                  <span>${totals.shipping.toFixed(2)}</span>
+                  {totals.shipping > 0 ? <span>{formatPrice(totals.shipping)}</span> : <span className="text-green-600 font-medium">Free</span>}
                 </div>
                 <div className="flex justify-between text-lg font-semibold border-t pt-2">
                   <span>Total</span>
-                  <span>${totals.total.toFixed(2)}</span>
+                  <span>{formatPrice(totals.total)}</span>
                 </div>
               </div>
 

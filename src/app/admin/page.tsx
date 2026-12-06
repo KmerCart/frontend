@@ -3,13 +3,15 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import {
-  Users, Package, Store, DollarSign, ShoppingBag, AlertTriangle,
+  Users, Package, Store, Banknote, ShoppingBag, AlertTriangle,
   Star, UserPlus, Clock, ArrowRight, TrendingUp, BarChart3, Eye,
 } from 'lucide-react';
 import adminApi from '@/services/adminApi';
 import { StatCard, ChartCard, RevenueChart, OrdersBarChart, DonutChart, StatusBadge } from '@/components/admin';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function AdminDashboard() {
+  const { formatPrice } = useCurrency();
   const [stats, setStats] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
@@ -49,7 +51,7 @@ export default function AdminDashboard() {
   }
 
   const mainCards = [
-    { label: 'Total Revenue', value: `${(stats.totalRevenue || 0).toLocaleString()} CFA`, icon: DollarSign, color: 'bg-gradient-to-br from-green-600 to-emerald-500' },
+    { label: 'Total Revenue', value: formatPrice(stats.totalRevenue || 0), icon: Banknote, color: 'bg-gradient-to-br from-green-600 to-emerald-500' },
     { label: 'Total Orders', value: (stats.totalOrders || 0).toLocaleString(), icon: Package, color: 'bg-gradient-to-br from-blue-500 to-blue-600' },
     { label: 'Total Products', value: (stats.totalProducts || 0).toLocaleString(), icon: ShoppingBag, color: 'bg-gradient-to-br from-emerald-500 to-emerald-600' },
     { label: 'Total Users', value: (stats.totalUsers || 0).toLocaleString(), icon: Users, color: 'bg-gradient-to-br from-purple-500 to-purple-600' },
@@ -109,7 +111,7 @@ export default function AdminDashboard() {
           action={
             <div className="flex items-center gap-1 text-xs text-gray-500">
               <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
-              <span>{(stats.revenueLast7Days || 0).toLocaleString()} CFA (7d)</span>
+              <span>{formatPrice(stats.revenueLast7Days || 0)} (7d)</span>
             </div>
           }
         >
@@ -194,7 +196,7 @@ export default function AdminDashboard() {
                   <div className="flex items-center gap-3 shrink-0">
                     <StatusBadge status={order.status} />
                     <span className="text-sm font-semibold text-gray-900 tabular-nums">
-                      {(order.total || 0).toLocaleString()} CFA
+                      {formatPrice(order.total || 0)}
                     </span>
                   </div>
                 </div>
@@ -230,7 +232,7 @@ export default function AdminDashboard() {
                         </span>
                       )}
                       <span className="text-xs font-medium text-gray-500 tabular-nums">
-                        {(product.price || 0).toLocaleString()} CFA
+                        {formatPrice(product.price || 0)}
                       </span>
                     </div>
                   </div>

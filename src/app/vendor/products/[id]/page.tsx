@@ -6,8 +6,10 @@ import authService from '@/services/auth.service';
 import vendorApi, { Product } from '@/services/vendorApi';
 import uploadApi from '@/services/uploadApi';
 import Toast from '@/components/Toast';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function EditProductPage() {
+    const { currency } = useCurrency();
     const router = useRouter();
     const params = useParams();
     const productId = params.id as string;
@@ -333,7 +335,7 @@ export default function EditProductPage() {
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                         <div>
                             <label htmlFor="price" className="block text-sm font-medium mb-1">
-                                Price (CFA) <span className="text-red-500">*</span>
+                                Price ({currency.symbol}) <span className="text-red-500">*</span>
                             </label>
                             <input
                                 id="price"
@@ -349,7 +351,7 @@ export default function EditProductPage() {
 
                         <div>
                             <label htmlFor="originalPrice" className="block text-sm font-medium mb-1">
-                                Original Price (CFA)
+                                Original Price ({currency.symbol})
                             </label>
                             <input
                                 id="originalPrice"

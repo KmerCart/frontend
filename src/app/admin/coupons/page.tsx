@@ -2,14 +2,16 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Plus, Trash2, Ticket, X, Save, Copy, Check, Percent, DollarSign, Truck } from 'lucide-react';
+import { Plus, Trash2, Ticket, X, Save, Copy, Check, Percent, Banknote, Truck } from 'lucide-react';
 import adminApi from '@/services/adminApi';
 import ConfirmModal from '@/components/ui/ConfirmModal';
 import { useToast } from '@/contexts/ToastContext';
 import { DataTable, StatCard, StatusBadge } from '@/components/admin';
 import type { Column } from '@/components/admin';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function AdminCouponsPage() {
+  const { currency, formatPrice } = useCurrency();
   const [coupons, setCoupons] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
@@ -100,7 +102,7 @@ export default function AdminCouponsPage() {
   const typeIcon = (type: string) => {
     switch (type) {
       case 'percentage': return <Percent className="w-3.5 h-3.5" />;
-      case 'fixed': return <DollarSign className="w-3.5 h-3.5" />;
+      case 'fixed': return <Banknote className="w-3.5 h-3.5" />;
       case 'free_shipping': return <Truck className="w-3.5 h-3.5" />;
       default: return <Ticket className="w-3.5 h-3.5" />;
     }
@@ -137,7 +139,7 @@ export default function AdminCouponsPage() {
       label: 'Value',
       render: (item) => (
         <span className="text-sm font-semibold text-gray-900">
-          {item.type === 'percentage' ? `${item.value}%` : item.type === 'free_shipping' ? 'Free' : `${(item.value || 0).toLocaleString()} CFA`}
+          {item.type === 'percentage' ? `${item.value}%` : item.type === 'free_shipping' ? 'Free' : formatPrice(item.value || 0)}
         </span>
       ),
     },
@@ -246,7 +248,7 @@ export default function AdminCouponsPage() {
                     className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-allegro-orange/40 transition" placeholder="20% off summer sale" />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Min Order (CFA)</label>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">Min Order ({currency.symbol})</label>
                   <input type="number" value={formData.minimumOrderAmount} onChange={(e) => setFormData({ ...formData, minimumOrderAmount: e.target.value })}
                     className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-allegro-orange/40 transition" placeholder="Optional" />
                 </div>

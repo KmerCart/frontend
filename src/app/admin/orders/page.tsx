@@ -2,12 +2,14 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { Eye, Package, DollarSign, Clock, TruckIcon, CheckCircle } from 'lucide-react';
+import { Eye, Package, Banknote, Clock, TruckIcon, CheckCircle } from 'lucide-react';
 import adminApi from '@/services/adminApi';
 import { DataTable, StatCard, StatusBadge } from '@/components/admin';
 import type { Column } from '@/components/admin';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function AdminOrdersPage() {
+  const { formatPrice } = useCurrency();
   const [orders, setOrders] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [page, setPage] = useState(1);
@@ -69,7 +71,7 @@ export default function AdminOrdersPage() {
       sortable: true,
       render: (item) => (
         <span className="text-sm font-semibold text-gray-900 tabular-nums">
-          {(item.total || 0).toLocaleString()} CFA
+          {formatPrice(item.total || 0)}
         </span>
       ),
     },

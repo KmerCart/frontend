@@ -17,8 +17,6 @@ export interface CreateOrderData {
   paymentMethod: string;
   shippingAddress: ShippingAddress;
   billingAddress?: ShippingAddress;
-  shippingCost?: number;
-  discount?: number;
   notes?: string;
 }
 

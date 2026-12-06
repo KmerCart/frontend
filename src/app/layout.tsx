@@ -6,6 +6,7 @@ import CategoryNav from '@/components/CategoryNav';
 import Footer from '@/components/Footer';
 import { LanguageProvider } from '@/contexts/LanguageContext';
 import { ToastProvider } from '@/contexts/ToastContext';
+import { CurrencyProvider } from '@/contexts/CurrencyContext';
 
 const inter = Inter({ subsets: ['latin'] });
 
@@ -31,14 +32,16 @@ export default function RootLayout({
             </head>
             <body className={inter.className}>
                 <LanguageProvider>
-                    <ToastProvider>
-                        <Header />
-                        <CategoryNav />
-                        <main className="min-h-screen bg-allegro-gray">
-                            {children}
-                        </main>
-                        <Footer />
-                    </ToastProvider>
+                    <CurrencyProvider>
+                        <ToastProvider>
+                            <Header />
+                            <CategoryNav />
+                            <main className="min-h-screen bg-allegro-gray">
+                                {children}
+                            </main>
+                            <Footer />
+                        </ToastProvider>
+                    </CurrencyProvider>
                 </LanguageProvider>
             </body>
         </html>

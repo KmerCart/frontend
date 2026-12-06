@@ -9,8 +9,10 @@ import wishlistApi from '@/services/wishlistApi';
 import cartApi from '@/services/cartApi';
 import { useCartStore } from '@/store/cartStore';
 import authService from '@/services/auth.service';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function WishlistPage() {
+  const { formatPrice } = useCurrency();
   const router = useRouter();
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -184,7 +186,7 @@ export default function WishlistPage() {
                       </h3>
                     </Link>
                     <p className="text-lg font-bold text-allegro-orange mt-1">
-                      {price.toLocaleString()} CFA
+                      {formatPrice(price)}
                     </p>
                     <p className={`text-sm mt-1 ${inStock ? 'text-green-600' : 'text-red-500'}`}>
                       {inStock ? 'In Stock' : 'Out of Stock'}

@@ -8,8 +8,10 @@ import uploadApi from '@/services/uploadApi';
 import Link from 'next/link';
 import Sparkline from '@/components/Sparkline';
 import Toast from '@/components/Toast';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function VendorDashboardPage() {
+    const { formatPrice } = useCurrency();
     const router = useRouter();
     const [user, setUser] = useState<any | null>(null);
     const [stats, setStats] = useState<DashboardStats | null>(null);
@@ -238,7 +240,7 @@ export default function VendorDashboardPage() {
                                         <Sparkline data={[10, 20, 8, 25, 40, Math.max(0, stats?.sales.total || 0)]} width={80} height={28} />
                                     </div>
                                 </div>
-                                <div className="stat-value mt-3">${(stats?.sales.total || 0).toFixed(2)}</div>
+                                <div className="stat-value mt-3">{formatPrice(stats?.sales.total || 0)}</div>
                                 <div className="text-xs text-gray-400 mt-1">{stats?.orders.delivered || 0} delivered</div>
                             </div>
 
@@ -298,7 +300,7 @@ export default function VendorDashboardPage() {
                                             />
                                             <div className="flex-1">
                                                 <div className="font-medium">{p.name}</div>
-                                                <div className="text-sm text-gray-500">${p.price.toFixed(2)}</div>
+                                                <div className="text-sm text-gray-500">{formatPrice(p.price)}</div>
                                                 <div className="text-xs text-gray-400">Stock: {p.stock}</div>
                                             </div>
                                             {!p.isActive && (
@@ -354,7 +356,7 @@ export default function VendorDashboardPage() {
                                                 </div>
                                             </div>
                                             <div className="text-right">
-                                                <div className="font-medium">${order.items.reduce((sum, item) => sum + item.total, 0).toFixed(2)}</div>
+                                                <div className="font-medium">{formatPrice(order.items.reduce((sum, item) => sum + item.total, 0))}</div>
                                                 <div className={`text-sm ${
                                                     order.status === 'delivered' ? 'text-green-600' :
                                                     order.status === 'cancelled' ? 'text-red-600' :

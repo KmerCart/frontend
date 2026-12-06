@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { RotateCcw, ChevronLeft, ChevronRight } from 'lucide-react';
 import api from '@/services/api';
 import authService from '@/services/auth.service';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-700',
@@ -17,6 +18,7 @@ const statusColors: Record<string, string> = {
 };
 
 export default function ReturnsPage() {
+  const { formatPrice } = useCurrency();
   const router = useRouter();
   const [returns, setReturns] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -75,7 +77,7 @@ export default function ReturnsPage() {
                   <p className="text-sm text-gray-500">Reason: <span className="capitalize">{ret.reason?.replace('_', ' ')}</span></p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm font-medium text-gray-900">{ret.refundAmount?.toLocaleString()} CFA</p>
+                  <p className="text-sm font-medium text-gray-900">{formatPrice(ret.refundAmount)}</p>
                   <p className="text-xs text-gray-400">{new Date(ret.createdAt).toLocaleDateString()}</p>
                 </div>
               </div>
@@ -84,7 +86,7 @@ export default function ReturnsPage() {
                   <div key={i} className="flex items-center gap-3 text-sm">
                     {item.image && <img src={item.image} alt="" className="w-8 h-8 rounded object-cover" />}
                     <span className="text-gray-700">{item.productName} x{item.quantity}</span>
-                    <span className="text-gray-500 ml-auto">{item.price?.toLocaleString()} CFA</span>
+                    <span className="text-gray-500 ml-auto">{formatPrice(item.price)}</span>
                   </div>
                 ))}
               </div>

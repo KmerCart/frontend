@@ -5,8 +5,10 @@ import { useState, useEffect } from 'react';
 import authService from '@/services/auth.service';
 import vendorApi, { Order } from '@/services/vendorApi';
 import Toast from '@/components/Toast';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function OrderDetailPage() {
+    const { formatPrice } = useCurrency();
     const router = useRouter();
     const params = useParams();
     const orderId = params.id as string;
@@ -191,7 +193,7 @@ export default function OrderDetailPage() {
                                             Quantity: {item.quantity}
                                         </p>
                                         <p className="text-sm text-gray-600">
-                                            Price: ${item.price.toFixed(2)} each
+                                            Price: {formatPrice(item.price)} each
                                         </p>
                                         {item.discount > 0 && (
                                             <p className="text-sm text-green-600">
@@ -200,7 +202,7 @@ export default function OrderDetailPage() {
                                         )}
                                     </div>
                                     <div className="text-right">
-                                        <p className="font-semibold">${item.total.toFixed(2)}</p>
+                                        <p className="font-semibold">{formatPrice(item.total)}</p>
                                     </div>
                                 </div>
                             ))}
@@ -208,7 +210,7 @@ export default function OrderDetailPage() {
                         <div className="mt-6 pt-4 border-t">
                             <div className="flex justify-between text-lg font-bold">
                                 <span>Your Total</span>
-                                <span className="text-allegro-orange">${vendorTotal.toFixed(2)}</span>
+                                <span className="text-allegro-orange">{formatPrice(vendorTotal)}</span>
                             </div>
                         </div>
                     </div>
@@ -310,25 +312,25 @@ export default function OrderDetailPage() {
                         <div className="space-y-2 text-sm">
                             <div className="flex justify-between">
                                 <span className="text-gray-600">Subtotal</span>
-                                <span>${order.subtotal.toFixed(2)}</span>
+                                <span>{formatPrice(order.subtotal)}</span>
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-gray-600">Tax ({(order.taxRate * 100).toFixed(0)}%)</span>
-                                <span>${order.tax.toFixed(2)}</span>
+                                <span>{formatPrice(order.tax)}</span>
                             </div>
                             <div className="flex justify-between">
                                 <span className="text-gray-600">Shipping</span>
-                                <span>${order.shippingCost.toFixed(2)}</span>
+                                {order.shippingCost > 0 ? <span>{formatPrice(order.shippingCost)}</span> : <span className="text-green-600 font-medium">Free</span>}
                             </div>
                             {order.discount > 0 && (
                                 <div className="flex justify-between text-green-600">
                                     <span>Discount</span>
-                                    <span>-${order.discount.toFixed(2)}</span>
+                                    <span>-{formatPrice(order.discount)}</span>
                                 </div>
                             )}
                             <div className="flex justify-between font-bold text-base pt-2 border-t">
                                 <span>Total</span>
-                                <span>${order.total.toFixed(2)}</span>
+                                <span>{formatPrice(order.total)}</span>
                             </div>
                         </div>
                     </div>

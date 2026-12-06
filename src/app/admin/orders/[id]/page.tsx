@@ -8,10 +8,12 @@ import authService from '@/services/auth.service';
 import adminApi from '@/services/adminApi';
 import Toast from '@/components/Toast';
 import { StatusBadge } from '@/components/admin';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 const ORDER_STATUSES = ['pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled'];
 
 export default function AdminOrderDetailPage() {
+  const { formatPrice } = useCurrency();
   const router = useRouter();
   const params = useParams();
   const orderId = params.id as string;
@@ -142,9 +144,9 @@ export default function AdminOrderDetailPage() {
                     />
                     <div className="flex-1">
                       <h3 className="font-semibold text-gray-900">{item.name || item.productId?.name}</h3>
-                      <p className="text-sm text-gray-600">Qty: {item.quantity} × {(item.price || 0).toFixed(2)} CFA</p>
+                      <p className="text-sm text-gray-600">Qty: {item.quantity} × {formatPrice(item.price || 0)}</p>
                     </div>
-                    <div className="text-right font-semibold text-gray-900">{(item.total || item.price * item.quantity).toFixed(2)} CFA</div>
+                    <div className="text-right font-semibold text-gray-900">{formatPrice(item.total || item.price * item.quantity)}</div>
                   </div>
                 ))}
               </div>
@@ -211,10 +213,10 @@ export default function AdminOrderDetailPage() {
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }} className="bg-white rounded-lg shadow p-6">
               <h2 className="text-xl font-semibold mb-4">Summary</h2>
               <div className="space-y-2 text-gray-600">
-                <div className="flex justify-between"><span>Subtotal</span><span>{order.subtotal?.toFixed(2)} CFA</span></div>
-                <div className="flex justify-between"><span>Tax</span><span>{order.tax?.toFixed(2)} CFA</span></div>
-                <div className="flex justify-between"><span>Shipping</span><span>{order.shippingCost?.toFixed(2)} CFA</span></div>
-                <div className="flex justify-between font-semibold text-gray-900 border-t pt-2"><span>Total</span><span>{order.total?.toFixed(2)} CFA</span></div>
+                <div className="flex justify-between"><span>Subtotal</span><span>{formatPrice(order.subtotal)}</span></div>
+                <div className="flex justify-between"><span>Tax</span><span>{formatPrice(order.tax)}</span></div>
+                <div className="flex justify-between"><span>Shipping</span>{order.shippingCost > 0 ? <span>{formatPrice(order.shippingCost)}</span> : <span className="text-green-600 font-medium">Free</span>}</div>
+                <div className="flex justify-between font-semibold text-gray-900 border-t pt-2"><span>Total</span><span>{formatPrice(order.total)}</span></div>
               </div>
               {order.shippingAddress && (
                 <div className="mt-4 pt-4 border-t">

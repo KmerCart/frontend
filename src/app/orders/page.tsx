@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import authService from '@/services/auth.service';
 import ordersApi, { Order } from '@/services/ordersApi';
 import Toast from '@/components/Toast';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 const statusColors: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-800',
@@ -25,6 +26,7 @@ const paymentStatusColors: Record<string, string> = {
 };
 
 export default function OrdersPage() {
+  const { formatPrice } = useCurrency();
   const router = useRouter();
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -192,7 +194,7 @@ export default function OrdersPage() {
                   <div className="flex items-center justify-between pt-4 border-t">
                     <div>
                       <p className="text-sm text-gray-500">Total Amount</p>
-                      <p className="text-xl font-bold text-gray-900">${order.total.toFixed(2)}</p>
+                      <p className="text-xl font-bold text-gray-900">{formatPrice(order.total)}</p>
                     </div>
                     <div className="flex items-center gap-4">
                       <Link href={`/orders/${order._id}`} className="text-allegro-orange font-medium hover:text-green-700">

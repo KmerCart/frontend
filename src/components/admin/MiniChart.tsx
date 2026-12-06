@@ -2,6 +2,7 @@
 
 import { motion } from 'framer-motion';
 import { AreaChart, Area, BarChart, Bar, PieChart, Pie, Cell, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 const COLORS = ['#16a34a', '#3B82F6', '#10B981', '#8B5CF6', '#EF4444', '#F59E0B', '#06B6D4', '#EC4899'];
 
@@ -37,6 +38,7 @@ interface RevenueChartProps {
 }
 
 export function RevenueChart({ data }: RevenueChartProps) {
+  const { formatPrice } = useCurrency();
   const formatted = data.map((d) => ({
     ...d,
     label: new Date(d.date).toLocaleDateString('en', { month: 'short', day: 'numeric' }),
@@ -57,7 +59,7 @@ export function RevenueChart({ data }: RevenueChartProps) {
           tickFormatter={(v) => v >= 1000 ? `${(v / 1000).toFixed(0)}k` : String(v)} />
         <Tooltip
           contentStyle={{ borderRadius: 10, border: '1px solid #e5e7eb', boxShadow: '0 4px 6px -1px rgba(0,0,0,.05)', fontSize: 12 }}
-          formatter={(value) => [`${Number(value ?? 0).toLocaleString()} CFA`, 'Revenue']}
+          formatter={(value) => [formatPrice(Number(value ?? 0)), 'Revenue']}
           labelStyle={{ fontWeight: 600, fontSize: 12 }}
         />
         <Area type="monotone" dataKey="revenue" stroke="#16a34a" strokeWidth={2} fill="url(#revenueGradient)" />

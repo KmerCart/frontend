@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Search, X } from 'lucide-react';
 import productsApi, { Product as ApiProduct } from '@/services/productsApi';
 import { motion, AnimatePresence } from 'framer-motion';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 interface SearchAutocompleteProps {
   placeholder?: string;
@@ -15,6 +16,7 @@ export default function SearchAutocomplete({
   placeholder = 'Search for products...',
   className = '',
 }: SearchAutocompleteProps) {
+  const { formatPrice } = useCurrency();
   const router = useRouter();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<ApiProduct[]>([]);
@@ -171,11 +173,11 @@ export default function SearchAutocomplete({
                 {/* Product Price */}
                 <div className="flex-shrink-0 text-right">
                   <p className="text-sm font-semibold text-gray-900">
-                    {product.price.toLocaleString()} CFA
+                    {formatPrice(product.price)}
                   </p>
                   {product.originalPrice && product.originalPrice > product.price && (
                     <p className="text-xs text-gray-400 line-through">
-                      {product.originalPrice.toLocaleString()} CFA
+                      {formatPrice(product.originalPrice)}
                     </p>
                   )}
                 </div>

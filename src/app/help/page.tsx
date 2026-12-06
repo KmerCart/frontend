@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { HelpCircle, ChevronDown, Mail, Phone, MessageCircle, Package, CreditCard, RotateCcw, UserCircle, Store } from 'lucide-react';
 import Link from 'next/link';
+import { useCurrency } from '@/contexts/CurrencyContext';
 
 const faqs = [
   {
@@ -46,12 +47,13 @@ const faqs = [
     questions: [
       { q: 'How do I become a vendor?', a: 'Register an account and select "Vendor" as your role. Submit your business information for approval.' },
       { q: 'What are the commission rates?', a: 'Standard commission is 15% per sale. This covers platform fees, payment processing, and customer support.' },
-      { q: 'How do I receive payouts?', a: 'Go to your Vendor Dashboard > Payouts to request a payout. Minimum payout amount is 5,000 CFA.' },
+      { q: 'How do I receive payouts?', a: 'Go to your Vendor Dashboard > Payouts to request a payout. Minimum payout amount is {minPayout}.' },
     ],
   },
 ];
 
 export default function HelpPage() {
+  const { formatPrice } = useCurrency();
   const [openIndex, setOpenIndex] = useState<string | null>(null);
 
   return (
@@ -109,7 +111,7 @@ export default function HelpPage() {
                           exit={{ height: 0, opacity: 0 }}
                           className="overflow-hidden"
                         >
-                          <p className="px-5 pb-5 text-sm text-gray-600">{item.a}</p>
+                          <p className="px-5 pb-5 text-sm text-gray-600">{item.a.replace('{minPayout}', formatPrice(5000))}</p>
                         </motion.div>
                       )}
                     </AnimatePresence>
