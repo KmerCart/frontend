@@ -29,7 +29,6 @@ export default function NewProductPage() {
         stock: '',
         lowStockThreshold: '10',
         tags: '',
-        isFeatured: false,
         isActive: true,
         weight: '',
         metaTitle: '',
@@ -113,7 +112,6 @@ export default function NewProductPage() {
                 images: uploadedImages,
                 mainImage: mainImageUrl || uploadedImages[0] || undefined,
                 tags: formData.tags ? formData.tags.split(',').map((tag: string) => tag.trim()).filter(Boolean) : [],
-                isFeatured: formData.isFeatured,
                 isActive: formData.isActive,
                 weight: formData.weight ? parseFloat(formData.weight) : undefined,
                 seo: {
@@ -509,19 +507,6 @@ export default function NewProductPage() {
                     <p className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
                         New products are reviewed by an admin and become visible to customers once approved.
                     </p>
-
-                    <div className="flex items-center gap-6">
-                        <label className="flex items-center">
-                            <input
-                                type="checkbox"
-                                name="isFeatured"
-                                checked={formData.isFeatured}
-                                onChange={handleChange}
-                                className="mr-2"
-                            />
-                            <span className="text-sm">Featured Product</span>
-                        </label>
-                    </div>
                 </div>
 
                 {/* Action Buttons */}

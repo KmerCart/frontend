@@ -32,7 +32,6 @@ export default function EditProductPage() {
         stock: '',
         lowStockThreshold: '',
         tags: '',
-        isFeatured: false,
         isActive: true,
         weight: '',
         metaTitle: '',
@@ -71,7 +70,6 @@ export default function EditProductPage() {
                 stock: data.stock.toString(),
                 lowStockThreshold: data.lowStockThreshold.toString(),
                 tags: data.tags.join(', '),
-                isFeatured: data.isFeatured,
                 isActive: data.isActive,
                 weight: data.weight?.toString() || '',
                 metaTitle: data.seo?.metaTitle || '',
@@ -164,7 +162,6 @@ export default function EditProductPage() {
                 images: uploadedImages,
                 mainImage: mainImageUrl || uploadedImages[0] || undefined,
                 tags: formData.tags ? formData.tags.split(',').map(tag => tag.trim()).filter(Boolean) : [],
-                isFeatured: formData.isFeatured,
                 isActive: formData.isActive,
                 weight: formData.weight ? parseFloat(formData.weight) : undefined,
                 seo: {
@@ -606,16 +603,10 @@ export default function EditProductPage() {
                             </label>
                         )}
 
-                        <label className="flex items-center">
-                            <input
-                                type="checkbox"
-                                name="isFeatured"
-                                checked={formData.isFeatured}
-                                onChange={handleChange}
-                                className="mr-2"
-                            />
-                            <span className="text-sm">Featured Product</span>
-                        </label>
+                        {/* Featuring is decided by admins; vendors only see it */}
+                        {product?.isFeatured && (
+                            <span className="text-sm text-amber-700">★ Featured by an admin</span>
+                        )}
                     </div>
                 </div>
 
