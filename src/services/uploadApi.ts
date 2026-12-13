@@ -28,6 +28,12 @@ export interface MultipleUploadResponse {
   files: UploadedFile[];
 }
 
+/** The upload route checks the user's login, so send the same access token the API client uses */
+function authHeaders(): Record<string, string> {
+  const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 class UploadApiService {
   async uploadSingleImage(file: File, folder: string = 'productImages'): Promise<SingleUploadResponse> {
     const formData = new FormData();
@@ -37,6 +43,7 @@ class UploadApiService {
     const response = await axios.post<SingleUploadResponse>(UPLOAD_API_URL, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
+        ...authHeaders(),
       },
     });
 
@@ -53,6 +60,7 @@ class UploadApiService {
     const response = await axios.put<MultipleUploadResponse>(UPLOAD_API_URL, formData, {
       headers: {
         'Content-Type': 'multipart/form-data',
+        ...authHeaders(),
       },
     });
 
@@ -65,6 +73,7 @@ class UploadApiService {
 
   async deleteImage(key: string): Promise<{ success: boolean; message: string }> {
     const response = await axios.delete(UPLOAD_API_URL, {
+      headers: authHeaders(),
       data: { key },
     });
 
