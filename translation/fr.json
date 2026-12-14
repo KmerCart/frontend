@@ -97,12 +97,6 @@
       "title": "Produits en vedette",
       "subtitle": "Découvrez nos meilleurs produits sélectionnés pour vous"
     },
-    "stats": {
-      "products": "Produits",
-      "sellers": "Vendeurs",
-      "customers": "Clients satisfaits",
-      "uptime": "Disponibilité"
-    },
     "categories": {
       "title": "Acheter par catégorie",
       "subtitle": "Trouvez exactement ce que vous cherchez"
