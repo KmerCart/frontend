@@ -6,6 +6,7 @@ import ProductCard from '@/components/ProductCard';
 import productsApi, { Product as ApiProduct } from '@/services/productsApi';
 import { Product } from '@/types';
 import { getRecentlyViewedIds } from '@/hooks/useRecentlyViewed';
+import { getSeller } from '@/utils/seller';
 
 const MAX_SHOW = 5;
 
@@ -35,8 +36,7 @@ export default function RecentlyViewed() {
           reviewCount: p.reviewCount || 0,
           inStock: (p.stock || 0) > 0,
           seller: {
-            name: (p.vendorId as any)?.businessName || 'Seller',
-            rating: (p.vendorId as any)?.rating || 0,
+            ...getSeller(p.vendorId),
             reviewCount: 0,
           },
         }))

@@ -10,6 +10,7 @@ import cartApi from '@/services/cartApi';
 import { useCartStore } from '@/store/cartStore';
 import authService from '@/services/auth.service';
 import { useCurrency } from '@/contexts/CurrencyContext';
+import { getSeller } from '@/utils/seller';
 
 export default function WishlistPage() {
   const { formatPrice } = useCurrency();
@@ -64,7 +65,7 @@ export default function WishlistPage() {
       rating: product.rating || 0,
       reviewCount: product.reviewCount || 0,
       inStock: (product.stock || 0) > 0,
-      seller: { name: 'Seller', rating: 0, reviewCount: 0 },
+      seller: { ...getSeller(product.vendorId), reviewCount: 0 },
     });
   };
 
