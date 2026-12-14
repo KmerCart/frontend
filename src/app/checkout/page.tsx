@@ -10,6 +10,8 @@ import api from '@/services/api';
 import Toast from '@/components/Toast';
 import { useCartStore } from '@/store/cartStore';
 import { useCurrency } from '@/contexts/CurrencyContext';
+import logisticsApi, { CartQuote, PickupPoint } from '@/services/logisticsApi';
+import { PickupSelect } from '@/components/PickupSelect';
 
 // KmerCart currently delivers in Cameroon only
 const DEFAULT_COUNTRY = 'Cameroon';
@@ -56,6 +58,17 @@ export default function CheckoutPage() {
   });
 
   const [paymentMethod, setPaymentMethod] = useState('cash_on_delivery');
+
+  // Pickup-point delivery (KmerCart Logistics). Only offered when the API enables it for this account.
+  const [logistics, setLogistics] = useState<{ enabled: boolean; cities: string[] }>({ enabled: false, cities: [] });
+  const [deliveryMethod, setDeliveryMethod] = useState<'address' | 'pickup'>('address');
+  const [pickupCity, setPickupCity] = useState('');
+  const [pickupPoints, setPickupPoints] = useState<PickupPoint[]>([]);
+  const [pickupPointId, setPickupPointId] = useState('');
+  const [deliveryQuote, setDeliveryQuote] = useState<CartQuote | null>(null);
+  const [deliveryError, setDeliveryError] = useState('');
+  const [loadingDelivery, setLoadingDelivery] = useState(false);
+  const quoteRequestRef = useRef(0);
   const [sameAsBilling, setSameAsBilling] = useState(true);
 
   // Set once an order is placed: clearing the cart afterwards must not re-run the
@@ -87,6 +100,54 @@ export default function CheckoutPage() {
     fetchCart();
     fetchAddresses();
   }, [router, localItems]);
+
+  useEffect(() => {
+    logisticsApi
+      .getConfig()
+      .then((cfg) => {
+        setLogistics(cfg);
+        if (cfg.enabled && cfg.cities.length) setPickupCity(cfg.cities[0]);
+      })
+      .catch(() => setLogistics({ enabled: false, cities: [] }));
+  }, []);
+
+  // Load pickup points for the chosen city
+  useEffect(() => {
+    if (deliveryMethod !== 'pickup' || !pickupCity) return;
+    let cancelled = false;
+    setPickupPoints([]);
+    setPickupPointId('');
+    setDeliveryQuote(null);
+    setDeliveryError('');
+    setLoadingDelivery(true);
+    logisticsApi
+      .getPickupPoints(pickupCity)
+      .then((points) => { if (!cancelled) setPickupPoints(points); })
+      .catch((error: any) => {
+        if (!cancelled) setDeliveryError(error.response?.data?.message || 'Could not load pickup points');
+      })
+      .finally(() => { if (!cancelled) setLoadingDelivery(false); });
+    return () => { cancelled = true; };
+  }, [deliveryMethod, pickupCity]);
+
+  // Price delivery whenever the pickup point or the cart changes; old quotes are cleared first
+  useEffect(() => {
+    setDeliveryQuote(null);
+    setDeliveryError('');
+    if (deliveryMethod !== 'pickup' || !pickupPointId || !cart || cart._id === 'local') return;
+    const requestId = ++quoteRequestRef.current;
+    setLoadingDelivery(true);
+    logisticsApi
+      .quote(pickupCity, pickupPointId)
+      .then((q) => { if (requestId === quoteRequestRef.current) setDeliveryQuote(q); })
+      .catch((error: any) => {
+        if (requestId !== quoteRequestRef.current) return;
+        const msg = error.response?.data?.message;
+        setDeliveryError(Array.isArray(msg) ? msg[0] : msg || 'Could not price delivery to this pickup point');
+      })
+      .finally(() => { if (requestId === quoteRequestRef.current) setLoadingDelivery(false); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [deliveryMethod, pickupPointId, cart]);
 
   async function fetchAddresses() {
     try {
@@ -199,7 +260,8 @@ export default function CheckoutPage() {
     );
     const discount = Math.min(coupon?.discount || 0, subtotal);
     const tax = (subtotal - discount) * 0.08; // 8% tax on the discounted amount
-    const shipping = 0; // Free shipping on all orders (also enforced by the API)
+    // Home delivery is free; pickup-point delivery uses the server quote (the API recomputes it)
+    const shipping = deliveryMethod === 'pickup' ? deliveryQuote?.totalFee || 0 : 0;
     const total = subtotal - discount + tax + shipping;
 
     return { subtotal, discount, tax, shipping, total };
@@ -212,6 +274,10 @@ export default function CheckoutPage() {
       setToast('Please fill in all shipping address fields');
       return;
     }
+    if (deliveryMethod === 'pickup' && (!pickupPointId || !deliveryQuote)) {
+      setToast(deliveryError || 'Please choose a pickup point and wait for the delivery fee');
+      return;
+    }
 
     try {
       setPlacing(true);
@@ -221,6 +287,7 @@ export default function CheckoutPage() {
         shippingAddress,
         billingAddress: sameAsBilling ? shippingAddress : undefined,
         couponCode: coupon?.code,
+        ...(deliveryMethod === 'pickup' ? { pickupPointId, pickupCity } : {}),
       };
 
       const order = await ordersApi.createOrder(orderData);
@@ -416,6 +483,89 @@ export default function CheckoutPage() {
               </div>
             </motion.div>
 
+            {logistics.enabled && (
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.05 }}
+                className="bg-white rounded-lg shadow p-6"
+              >
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl font-semibold">Delivery</h2>
+                  <span className="text-xs font-medium uppercase tracking-wide bg-yellow-100 text-yellow-800 px-2 py-1 rounded">Sandbox test</span>
+                </div>
+                <div className="space-y-3">
+                  <label className="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
+                    <input
+                      type="radio"
+                      name="deliveryMethod"
+                      value="address"
+                      checked={deliveryMethod === 'address'}
+                      onChange={() => setDeliveryMethod('address')}
+                      className="mr-3"
+                    />
+                    <div>
+                      <div className="font-medium">Home delivery</div>
+                      <div className="text-sm text-gray-500">Delivered to the address above · Free</div>
+                    </div>
+                  </label>
+                  <label className="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
+                    <input
+                      type="radio"
+                      name="deliveryMethod"
+                      value="pickup"
+                      checked={deliveryMethod === 'pickup'}
+                      onChange={() => setDeliveryMethod('pickup')}
+                      className="mr-3"
+                    />
+                    <div>
+                      <div className="font-medium">Pickup point</div>
+                      <div className="text-sm text-gray-500">Collect your parcel at a KmerCart Logistics point</div>
+                    </div>
+                  </label>
+                </div>
+
+                {deliveryMethod === 'pickup' && (
+                  <div className="mt-4 space-y-4">
+                    {logistics.cities.length > 1 && (
+                      <label className="block">
+                        <span className="block text-sm font-medium text-gray-700 mb-1">City *</span>
+                        <select
+                          value={pickupCity}
+                          onChange={(e) => setPickupCity(e.target.value)}
+                          className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-allegro-orange focus:border-transparent"
+                        >
+                          {logistics.cities.map((c) => <option key={c} value={c}>{c}</option>)}
+                        </select>
+                      </label>
+                    )}
+                    <PickupSelect
+                      points={pickupPoints}
+                      value={pickupPointId}
+                      onChange={setPickupPointId}
+                      disabled={loadingDelivery && pickupPoints.length === 0}
+                    />
+                    {loadingDelivery && <p className="text-sm text-gray-500">Checking delivery…</p>}
+                    {deliveryError && <p className="text-sm text-red-600" role="alert">{deliveryError}</p>}
+                    {deliveryQuote && (
+                      <div className="text-sm bg-gray-50 border border-gray-200 rounded-lg p-3 space-y-1">
+                        {deliveryQuote.sellers.map((s) => (
+                          <div key={s.vendorId} className="flex justify-between">
+                            <span>Parcel from {s.vendorName} ({s.originCity}, {(s.weightGrams / 1000).toFixed(1)} kg)</span>
+                            <span>{formatPrice(s.feeXaf)}</span>
+                          </div>
+                        ))}
+                        <div className="flex justify-between font-medium border-t pt-1">
+                          <span>Delivery to {deliveryQuote.pickupPoint.name}</span>
+                          <span>{formatPrice(deliveryQuote.totalFee)}</span>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </motion.div>
+            )}
+
             {/* Payment Method */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -542,8 +692,8 @@ export default function CheckoutPage() {
                   <span>{formatPrice(totals.tax)}</span>
                 </div>
                 <div className="flex justify-between text-sm">
-                  <span>Shipping</span>
-                  {totals.shipping > 0 ? <span>{formatPrice(totals.shipping)}</span> : <span className="text-green-600 font-medium">Free</span>}
+                  <span>{deliveryMethod === 'pickup' ? 'Delivery (pickup point)' : 'Shipping'}</span>
+                  {totals.shipping > 0 ? <span>{formatPrice(totals.shipping)}</span> : deliveryMethod === 'pickup' ? <span className="text-gray-500">—</span> : <span className="text-green-600 font-medium">Free</span>}
                 </div>
                 <div className="flex justify-between text-lg font-semibold border-t pt-2">
                   <span>Total</span>
@@ -553,7 +703,7 @@ export default function CheckoutPage() {
 
               <button
                 onClick={handlePlaceOrder}
-                disabled={placing}
+                disabled={placing || (deliveryMethod === 'pickup' && !deliveryQuote)}
                 className="w-full mt-6 bg-allegro-orange text-white py-3 rounded-lg font-medium hover:bg-green-700 disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {placing ? 'Placing Order...' : 'Place Order'}

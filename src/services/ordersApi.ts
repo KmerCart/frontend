@@ -19,6 +19,8 @@ export interface CreateOrderData {
   billingAddress?: ShippingAddress;
   notes?: string;
   couponCode?: string;
+  pickupPointId?: string;
+  pickupCity?: string;
 }
 
 export interface Order {

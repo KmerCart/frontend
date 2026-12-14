@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -8,6 +8,7 @@ import authService from '@/services/auth.service';
 import ordersApi, { Order } from '@/services/ordersApi';
 import ConfirmModal from '@/components/ui/ConfirmModal';
 import ReturnRequestModal from '@/components/ReturnRequestModal';
+import OrderDeliveryTracking from '@/components/OrderDeliveryTracking';
 import { useToast } from '@/contexts/ToastContext';
 import { useCurrency } from '@/contexts/CurrencyContext';
 
@@ -63,6 +64,11 @@ export default function OrderDetailPage() {
     const path = url.startsWith('/') ? url : `/${url}`;
     return `${base}${path}`;
   };
+
+  // Quiet refresh (no loading screen) when delivery tracking changes the order
+  const refreshOrder = useCallback(() => {
+    ordersApi.getOrder(orderId).then(setOrder).catch(() => {});
+  }, [orderId]);
 
   async function fetchOrder() {
     try {
@@ -226,6 +232,8 @@ export default function OrderDetailPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Order Items & Timeline */}
           <div className="lg:col-span-2 space-y-6">
+            <OrderDeliveryTracking orderId={orderId} onOrderChange={refreshOrder} />
+
             {/* Order Items */}
             <motion.div
               initial={{ opacity: 0, y: 20 }}
@@ -328,7 +336,7 @@ export default function OrderDetailPage() {
                   <span>{formatPrice(order.tax)}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
-                  <span>Shipping</span>
+                  <span>{(order as any).deliveryMethod === 'pickup' ? 'Delivery (pickup point)' : 'Shipping'}</span>
                   {order.shippingCost > 0 ? <span>{formatPrice(order.shippingCost)}</span> : <span className="text-green-600 font-medium">Free</span>}
                 </div>
                 {order.discount > 0 && (
