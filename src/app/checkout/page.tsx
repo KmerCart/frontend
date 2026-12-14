@@ -11,6 +11,9 @@ import Toast from '@/components/Toast';
 import { useCartStore } from '@/store/cartStore';
 import { useCurrency } from '@/contexts/CurrencyContext';
 
+// KmerCart currently delivers in Cameroon only
+const DEFAULT_COUNTRY = 'Cameroon';
+
 interface SavedAddress {
   _id?: string;
   label: string;
@@ -48,7 +51,7 @@ export default function CheckoutPage() {
     city: '',
     state: '',
     zipCode: '',
-    country: 'Rwanda',
+    country: DEFAULT_COUNTRY,
     phone: '',
   });
 
@@ -99,7 +102,7 @@ export default function CheckoutPage() {
           city: defaultAddr.city,
           state: defaultAddr.state,
           zipCode: defaultAddr.zipCode,
-          country: defaultAddr.country || 'Rwanda',
+          country: defaultAddr.country || DEFAULT_COUNTRY,
           phone: defaultAddr.phone,
         });
       }
@@ -296,7 +299,7 @@ export default function CheckoutPage() {
                           city: addr.city,
                           state: addr.state,
                           zipCode: addr.zipCode,
-                          country: addr.country || 'Rwanda',
+                          country: addr.country || DEFAULT_COUNTRY,
                           phone: addr.phone,
                         });
                       }
