@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import authService from '@/services/auth.service';
 import adminApi from '@/services/adminApi';
 import Toast from '@/components/Toast';
+import OrderDeliveryTracking from '@/components/OrderDeliveryTracking';
 import { StatusBadge } from '@/components/admin';
 import { useCurrency } from '@/contexts/CurrencyContext';
 
@@ -132,6 +133,7 @@ export default function AdminOrderDetailPage() {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
+            <OrderDeliveryTracking key={order.status} orderId={orderId} viewer="admin" onOrderChange={fetchOrder} />
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="bg-white rounded-lg shadow p-6">
               <h2 className="text-xl font-semibold mb-4">Order Items</h2>
               <div className="space-y-4">

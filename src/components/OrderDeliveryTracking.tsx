@@ -4,26 +4,94 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import logisticsApi, { OrderShipment, OrderShipments } from '@/services/logisticsApi';
 import { useToast } from '@/contexts/ToastContext';
 
+type Viewer = 'customer' | 'vendor' | 'admin';
+
 const STEPS: { key: string; label: string }[] = [
   { key: 'booked', label: 'Booked' },
   { key: 'collected', label: 'Collected' },
   { key: 'ready_for_pickup', label: 'Ready for pickup' },
   { key: 'delivered', label: 'Delivered' },
 ];
-const STEP_INDEX: Record<string, number> = { quoted: -1, failed: -1, cancelled: -1, booked: 0, collected: 1, ready_for_pickup: 2, delivered: 3 };
-const EVENT_STEP: Record<string, string> = {
-  'shipment.collected': 'collected',
-  'shipment.ready_for_pickup': 'ready_for_pickup',
-  'shipment.delivered': 'delivered',
+/** Parcel status → index of the last completed step (-1 = none). */
+const STEP_INDEX: Record<string, number> = {
+  quoted: -1,
+  booking_failed: -1,
+  cancelled: -1,
+  booked: 0,
+  seller_ready: 0,
+  assigned: 0,
+  collected: 1,
+  in_transit: 1,
+  arrived: 1,
+  ready_for_pickup: 2,
+  delivered: 3,
 };
-const POLL_MS = 10_000;
+/** First event that completes each step. */
+const STEP_EVENTS: Record<string, string[]> = {
+  collected: ['shipment.collected', 'shipment.in_transit', 'shipment.arrived'],
+  ready_for_pickup: ['shipment.ready_for_pickup'],
+  delivered: ['shipment.delivered'],
+};
+const STATUS_LABEL: Record<string, string> = {
+  quoted: 'Waiting for order confirmation',
+  booked: 'Booked — waiting for the seller to pack',
+  seller_ready: 'Packed — waiting for a driver',
+  assigned: 'Driver assigned',
+  collected: 'Collected from the seller',
+  in_transit: 'In transit',
+  arrived: 'Arrived at the pickup point',
+  ready_for_pickup: 'Ready for pickup',
+  delivered: 'Collected by the customer',
+  failed: 'Delivery problem',
+  cancelled: 'Cancelled',
+  booking_failed: 'Booking failed',
+};
+const EVENT_LABEL: Record<string, string> = {
+  'shipment.created': 'Parcel booked',
+  'shipment.seller_ready': 'Seller packed the parcel',
+  'shipment.assigned': 'Driver assigned',
+  'shipment.collected': 'Collected from the seller',
+  'shipment.in_transit': 'In transit',
+  'shipment.arrived': 'Arrived at the pickup point',
+  'shipment.ready_for_pickup': 'Ready for pickup',
+  'shipment.delivered': 'Collected by the customer',
+  'shipment.failed': 'Delivery problem',
+  'shipment.cancelled': 'Cancelled',
+  'return.created': 'Return booked',
+  'return.in_transit': 'Return in transit',
+  'return.completed': 'Return delivered to the seller',
+};
+const ACTIVE = ['booked', 'seller_ready', 'assigned', 'collected', 'in_transit', 'arrived', 'ready_for_pickup'];
+const POLL_MS = 15_000;
 
 const fmt = (d?: string) => (d ? new Date(d).toLocaleString() : '');
 
-function ShipmentCard({ s, index, total }: { s: OrderShipment; index: number; total: number }) {
-  const current = STEP_INDEX[s.status] ?? -1;
-  const timeFor = (key: string) =>
-    key === 'booked' ? s.bookedAt : s.events.find((e) => EVENT_STEP[e.type] === key)?.receivedAt;
+function ShipmentCard({
+  s,
+  index,
+  total,
+  viewer,
+  onReady,
+  busy,
+}: {
+  s: OrderShipment;
+  index: number;
+  total: number;
+  viewer: Viewer;
+  onReady: (s: OrderShipment) => void;
+  busy: boolean;
+}) {
+  const [showTimeline, setShowTimeline] = useState(false);
+  const current = s.status === 'failed' ? 0 : STEP_INDEX[s.status] ?? -1;
+  const timeFor = (key: string) => {
+    if (key === 'booked') return s.bookedAt;
+    const e = s.events.find((x) => STEP_EVENTS[key]?.includes(x.type));
+    return e?.occurredAt || e?.receivedAt;
+  };
+  const timeline = [...s.events].sort((a, b) =>
+    String(a.occurredAt || a.receivedAt).localeCompare(String(b.occurredAt || b.receivedAt)),
+  );
+  const eta = s.live?.estimatedDeliveryDate || s.estimatedDeliveryDate;
 
   return (
     <div className="border border-gray-200 rounded-lg p-4">
@@ -31,20 +99,37 @@ function ShipmentCard({ s, index, total }: { s: OrderShipment; index: number; to
         <div>
           <p className="font-medium">
             Parcel {total > 1 ? `${index + 1} of ${total}` : ''}
+            {viewer !== 'customer' && s.vendorName ? ` · ${s.vendorName}` : ''}
           </p>
-          {s.trackingNumber ? (
+          {s.trackingNumber && (
             <p className="text-sm text-gray-600">
               Tracking number <span className="font-mono text-gray-900">{s.trackingNumber}</span>
             </p>
-          ) : s.status === 'failed' ? (
-            <p className="text-sm text-red-600">Booking failed ({s.lastError || 'error'}). We will retry.</p>
-          ) : (
-            <p className="text-sm text-gray-500">Booked automatically once payment is received</p>
+          )}
+          <p
+            className={`text-sm ${
+              ['failed', 'booking_failed', 'cancelled'].includes(s.status) ? 'text-red-600' : 'text-gray-600'
+            }`}
+          >
+            {STATUS_LABEL[s.status] || s.status}
+            {s.status === 'booking_failed' && viewer === 'admin' && s.lastError ? ` (${s.lastError})` : ''}
+          </p>
+        </div>
+        <div className="text-right space-y-2">
+          {eta && s.status !== 'delivered' && s.status !== 'cancelled' && (
+            <p className="text-sm text-gray-600">Estimated: {eta}</p>
+          )}
+          {viewer !== 'customer' && s.status === 'booked' && (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onReady(s)}
+              className="px-3 py-1.5 rounded-lg text-sm font-medium bg-allegro-orange text-white disabled:opacity-50"
+            >
+              {busy ? 'Saving…' : 'Parcel packed'}
+            </button>
           )}
         </div>
-        {s.live?.estimatedDeliveryDate && s.status !== 'delivered' && (
-          <p className="text-sm text-gray-600">Estimated: {s.live.estimatedDeliveryDate}</p>
-        )}
       </div>
 
       <ol className="grid grid-cols-4 gap-2" aria-label="Delivery progress">
@@ -66,6 +151,36 @@ function ShipmentCard({ s, index, total }: { s: OrderShipment; index: number; to
           );
         })}
       </ol>
+
+      {s.returnStatus && (
+        <p className="mt-3 text-sm text-gray-700">
+          Return: {EVENT_LABEL[`return.${s.returnStatus}`] || s.returnStatus}
+          {s.returnTrackingNumber ? ` · ${s.returnTrackingNumber}` : ''}
+        </p>
+      )}
+
+      {timeline.length > 0 && (
+        <div className="mt-3">
+          <button
+            type="button"
+            onClick={() => setShowTimeline((v) => !v)}
+            className="text-sm text-allegro-orange hover:underline"
+            aria-expanded={showTimeline}
+          >
+            {showTimeline ? 'Hide history' : 'Show history'}
+          </button>
+          {showTimeline && (
+            <ul className="mt-2 space-y-1 text-sm text-gray-700">
+              {timeline.map((e, i) => (
+                <li key={`${e.type}-${i}`} className="flex justify-between gap-4">
+                  <span>{EVENT_LABEL[e.type] || e.type}</span>
+                  <span className="text-gray-500">{fmt(e.occurredAt || e.receivedAt)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
   );
 }
@@ -73,13 +188,17 @@ function ShipmentCard({ s, index, total }: { s: OrderShipment; index: number; to
 export default function OrderDeliveryTracking({
   orderId,
   onOrderChange,
+  viewer = 'customer',
 }: {
   orderId: string;
-  onOrderChange: () => void;
+  onOrderChange?: () => void;
+  viewer?: Viewer;
 }) {
   const [data, setData] = useState<OrderShipments | null>(null);
-  const [paying, setPaying] = useState(false);
+  const [busy, setBusy] = useState('');
   const lastKey = useRef('');
+  const changed = useRef(onOrderChange);
+  changed.current = onOrderChange;
   const { success: toastSuccess, error: toastError } = useToast();
 
   const load = useCallback(
@@ -88,41 +207,53 @@ export default function OrderDeliveryTracking({
         const res = await logisticsApi.getOrderShipments(orderId, live);
         setData(res);
         const key = res.shipments.map((s) => `${s.status}:${s.sequence ?? ''}`).join('|');
-        if (lastKey.current && key !== lastKey.current) onOrderChange();
+        if (lastKey.current && key !== lastKey.current) changed.current?.();
         lastKey.current = key;
       } catch {
         // Not a pickup order, or no access: show nothing
       }
     },
-    [orderId, onOrderChange],
+    [orderId],
   );
 
   useEffect(() => {
     load(true);
   }, [load]);
 
-  // Follow parcels in transit
-  const inTransit = data?.shipments.some((s) => ['booked', 'collected', 'ready_for_pickup'].includes(s.status));
+  const active = data?.shipments.some((s) => ACTIVE.includes(s.status));
   useEffect(() => {
-    if (!inTransit) return;
+    if (!active) return;
     const t = setInterval(() => load(false), POLL_MS);
     return () => clearInterval(t);
-  }, [inTransit, load]);
+  }, [active, load]);
 
   if (!data || data.deliveryMethod !== 'pickup' || data.shipments.length === 0) return null;
   const pudo = data.shipments[0].pickupPoint;
 
-  async function pay() {
-    setPaying(true);
+  async function book() {
+    setBusy('book');
     try {
-      await logisticsApi.simulatePayment(orderId);
-      toastSuccess('Test payment received. Parcel booked with KmerCart Logistics.');
+      await logisticsApi.bookOrder(orderId);
       await load(true);
-      onOrderChange();
+      changed.current?.();
+      toastSuccess('Booking sent to KmerCart Logistics');
     } catch (error: any) {
-      toastError(error.response?.data?.message || 'Test payment failed');
+      toastError(error.response?.data?.message || 'Booking failed');
     } finally {
-      setPaying(false);
+      setBusy('');
+    }
+  }
+
+  async function markReady(s: OrderShipment) {
+    setBusy(s.fulfilmentId);
+    try {
+      await logisticsApi.markReady(s.fulfilmentId);
+      await load(true);
+      toastSuccess('Marked as packed. A driver will collect it.');
+    } catch (error: any) {
+      toastError(error.response?.data?.message || 'Could not update the parcel');
+    } finally {
+      setBusy('');
     }
   }
 
@@ -130,36 +261,56 @@ export default function OrderDeliveryTracking({
     <div className="bg-white rounded-lg shadow p-6">
       <div className="flex items-center justify-between mb-4 gap-2">
         <h2 className="text-xl font-semibold">Pickup-point delivery</h2>
-        <span className="text-xs font-medium uppercase tracking-wide bg-yellow-100 text-yellow-800 px-2 py-1 rounded">Sandbox</span>
+        {data.mode === 'sandbox' && (
+          <span className="text-xs font-medium uppercase tracking-wide bg-yellow-100 text-yellow-800 px-2 py-1 rounded">
+            Sandbox
+          </span>
+        )}
       </div>
 
       <div className="text-sm text-gray-700 mb-4">
         <p className="font-medium">{pudo.name}</p>
+        {(pudo.address || pudo.neighbourhood) && (
+          <p className="text-gray-600">{[pudo.address, pudo.neighbourhood].filter(Boolean).join(', ')}</p>
+        )}
         {pudo.landmark && <p className="text-gray-600">{pudo.landmark}</p>}
         <p className="text-gray-600">{pudo.city}</p>
+        {pudo.openingHours && <p className="text-gray-600">Open: {pudo.openingHours}</p>}
       </div>
 
-      {data.canSimulatePayment && (
-        <div className="mb-4 p-4 rounded-lg bg-yellow-50 border border-yellow-200 flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm text-yellow-900">This is a sandbox order. Use a test payment to book the parcel.</p>
+      {viewer === 'admin' && data.canBook && (
+        <div className="mb-4 p-4 rounded-lg bg-orange-50 border border-orange-200 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-orange-900">
+            {data.shipments.some((s) => s.status === 'booking_failed')
+              ? 'Booking with KmerCart Logistics failed for some parcels.'
+              : 'Parcels are not booked yet.'}
+          </p>
           <button
             type="button"
-            onClick={pay}
-            disabled={paying}
+            onClick={book}
+            disabled={busy === 'book'}
             className="px-4 py-2 rounded-lg text-sm font-medium bg-allegro-orange text-white disabled:opacity-50"
           >
-            {paying ? 'Processing…' : 'Pay (test)'}
+            {busy === 'book' ? 'Booking…' : data.shipments.some((s) => s.status === 'booking_failed') ? 'Retry booking' : 'Book now'}
           </button>
         </div>
       )}
 
       <div className="space-y-4">
         {data.shipments.map((s, i) => (
-          <ShipmentCard key={s.fulfilmentId} s={s} index={i} total={data.shipments.length} />
+          <ShipmentCard
+            key={s.fulfilmentId}
+            s={s}
+            index={i}
+            total={data.shipments.length}
+            viewer={viewer}
+            onReady={markReady}
+            busy={busy === s.fulfilmentId}
+          />
         ))}
       </div>
 
-      {inTransit && (
+      {active && (
         <button type="button" onClick={() => load(true)} className="mt-4 text-sm text-allegro-orange hover:underline">
           Refresh tracking
         </button>

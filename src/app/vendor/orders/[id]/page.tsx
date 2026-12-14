@@ -5,6 +5,7 @@ import { useState, useEffect } from 'react';
 import authService from '@/services/auth.service';
 import vendorApi, { Order } from '@/services/vendorApi';
 import Toast from '@/components/Toast';
+import OrderDeliveryTracking from '@/components/OrderDeliveryTracking';
 import { useCurrency } from '@/contexts/CurrencyContext';
 
 export default function OrderDetailPage() {
@@ -173,6 +174,8 @@ export default function OrderDetailPage() {
                             </div>
                         )}
                     </div>
+
+                    <OrderDeliveryTracking key={order.status} orderId={orderId} viewer="vendor" />
 
                     {/* Order Items */}
                     <div className="bg-white border rounded-lg p-6">

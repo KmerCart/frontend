@@ -10,7 +10,7 @@ import api from '@/services/api';
 import Toast from '@/components/Toast';
 import { useCartStore } from '@/store/cartStore';
 import { useCurrency } from '@/contexts/CurrencyContext';
-import logisticsApi, { CartQuote, PickupPoint } from '@/services/logisticsApi';
+import logisticsApi, { CartQuote, LogisticsConfig, PickupPoint } from '@/services/logisticsApi';
 import { PickupSelect } from '@/components/PickupSelect';
 
 // KmerCart currently delivers in Cameroon only
@@ -60,7 +60,7 @@ export default function CheckoutPage() {
   const [paymentMethod, setPaymentMethod] = useState('cash_on_delivery');
 
   // Pickup-point delivery (KmerCart Logistics). Only offered when the API enables it for this account.
-  const [logistics, setLogistics] = useState<{ enabled: boolean; cities: string[] }>({ enabled: false, cities: [] });
+  const [logistics, setLogistics] = useState<LogisticsConfig>({ enabled: false, mode: null, cities: [] });
   const [deliveryMethod, setDeliveryMethod] = useState<'address' | 'pickup'>('address');
   const [pickupCity, setPickupCity] = useState('');
   const [pickupPoints, setPickupPoints] = useState<PickupPoint[]>([]);
@@ -108,7 +108,7 @@ export default function CheckoutPage() {
         setLogistics(cfg);
         if (cfg.enabled && cfg.cities.length) setPickupCity(cfg.cities[0]);
       })
-      .catch(() => setLogistics({ enabled: false, cities: [] }));
+      .catch(() => setLogistics({ enabled: false, mode: null, cities: [] }));
   }, []);
 
   // Load pickup points for the chosen city
@@ -492,7 +492,9 @@ export default function CheckoutPage() {
               >
                 <div className="flex items-center justify-between mb-4">
                   <h2 className="text-xl font-semibold">Delivery</h2>
-                  <span className="text-xs font-medium uppercase tracking-wide bg-yellow-100 text-yellow-800 px-2 py-1 rounded">Sandbox test</span>
+                  {logistics.mode === 'sandbox' && (
+                    <span className="text-xs font-medium uppercase tracking-wide bg-yellow-100 text-yellow-800 px-2 py-1 rounded">Sandbox test</span>
+                  )}
                 </div>
                 <div className="space-y-3">
                   <label className="flex items-center p-4 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
@@ -545,6 +547,17 @@ export default function CheckoutPage() {
                       onChange={setPickupPointId}
                       disabled={loadingDelivery && pickupPoints.length === 0}
                     />
+                    {(() => {
+                      const p = pickupPoints.find((x) => x.id === pickupPointId);
+                      if (!p) return null;
+                      return (
+                        <div className="text-sm text-gray-600 space-y-0.5">
+                          {(p.address || p.neighbourhood) && <p>{[p.address, p.neighbourhood].filter(Boolean).join(', ')}</p>}
+                          {p.landmark && <p>Landmark: {p.landmark}</p>}
+                          {p.openingHours && <p>Open: {p.openingHours}</p>}
+                        </div>
+                      );
+                    })()}
                     {loadingDelivery && <p className="text-sm text-gray-500">Checking delivery…</p>}
                     {deliveryError && <p className="text-sm text-red-600" role="alert">{deliveryError}</p>}
                     {deliveryQuote && (
@@ -559,6 +572,12 @@ export default function CheckoutPage() {
                           <span>Delivery to {deliveryQuote.pickupPoint.name}</span>
                           <span>{formatPrice(deliveryQuote.totalFee)}</span>
                         </div>
+                        {(() => {
+                          const dates = deliveryQuote.sellers.map((s) => s.estimatedDeliveryDate).filter(Boolean).sort();
+                          const last = dates[dates.length - 1];
+                          return last ? <p className="text-gray-600">Estimated ready for pickup: {last}</p> : null;
+                        })()}
+                        <p className="text-gray-500">Your parcel is booked once we confirm your order.</p>
                       </div>
                     )}
                   </div>
