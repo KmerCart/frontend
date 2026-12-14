@@ -6,6 +6,7 @@ import { Search, X } from 'lucide-react';
 import productsApi, { Product as ApiProduct } from '@/services/productsApi';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useCurrency } from '@/contexts/CurrencyContext';
+import { getSeller } from '@/utils/seller';
 
 interface SearchAutocompleteProps {
   placeholder?: string;
@@ -166,7 +167,7 @@ export default function SearchAutocomplete({
                     {product.name}
                   </h4>
                   <p className="text-xs text-gray-500 truncate">
-                    {product.vendorId?.businessName || 'Unknown Seller'}
+                    {getSeller(product.vendorId).name}
                   </p>
                 </div>
 

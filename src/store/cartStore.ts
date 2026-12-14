@@ -3,6 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { CartItem, Product } from '@/types';
 import authService from '@/services/auth.service';
 import cartApi from '@/services/cartApi';
+import { getSeller } from '@/utils/seller';
 
 interface CartStore {
   items: CartItem[];
@@ -43,8 +44,7 @@ export const useCartStore = create<CartStore>()(
                 description: si.productId.description || '',
                 category: si.productId.category || '',
                 seller: {
-                  name: si.productId.seller?.name || 'Unknown Seller',
-                  rating: si.productId.seller?.rating || 0,
+                  ...getSeller(si.productId.vendorId),
                   reviewCount: si.productId.reviewCount || 0,
                 },
                 rating: si.productId.rating || 0,
@@ -96,8 +96,7 @@ export const useCartStore = create<CartStore>()(
                 description: si.productId.description || '',
                 category: si.productId.category || '',
                 seller: {
-                  name: si.productId.seller?.name || 'Unknown Seller',
-                  rating: si.productId.seller?.rating || 0,
+                  ...getSeller(si.productId.vendorId),
                   reviewCount: si.productId.reviewCount || 0,
                 },
                 rating: si.productId.rating || 0,
@@ -140,8 +139,7 @@ export const useCartStore = create<CartStore>()(
                 description: si.productId.description || '',
                 category: si.productId.category || '',
                 seller: {
-                  name: si.productId.seller?.name || 'Unknown Seller',
-                  rating: si.productId.seller?.rating || 0,
+                  ...getSeller(si.productId.vendorId),
                   reviewCount: si.productId.reviewCount || 0,
                 },
                 rating: si.productId.rating || 0,

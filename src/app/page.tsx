@@ -10,6 +10,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useTranslations } from '@/hooks/useTranslations';
 import productsApi, { Product as ApiProduct } from '@/services/productsApi';
 import { Product } from '@/types';
+import { getSeller } from '@/utils/seller';
 
 export default function HomePage() {
     const { currentLocale } = useLanguage();
@@ -31,8 +32,7 @@ export default function HomePage() {
             reviewCount: p.reviewCount || 0,
             inStock: (p.stock ?? 0) > 0,
             seller: {
-                name: (p.vendorId as { businessName?: string })?.businessName || 'Unknown Seller',
-                rating: (p.vendorId as { rating?: number })?.rating || 0,
+                ...getSeller(p.vendorId),
                 reviewCount: 0,
             },
         });

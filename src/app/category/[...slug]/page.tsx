@@ -13,6 +13,7 @@ import productsApi, { Product as ApiProduct } from '@/services/productsApi';
 import categoriesApi from '@/services/categoriesApi';
 import { Product, Category } from '@/types';
 import { useCurrency } from '@/contexts/CurrencyContext';
+import { getSeller } from '@/utils/seller';
 
 interface CategoryPageProps {
     params: { slug: string[] };
@@ -140,8 +141,7 @@ export default function CategoryPage({ params }: CategoryPageProps) {
                     rating: p.rating || 0,
                     reviewCount: p.reviewCount || 0,
                     seller: {
-                        name: p.vendorId?.businessName || 'Unknown Seller',
-                        rating: p.vendorId?.rating || 0,
+                        ...getSeller(p.vendorId),
                         reviewCount: 0,
                     },
                     inStock: p.stock > 0,

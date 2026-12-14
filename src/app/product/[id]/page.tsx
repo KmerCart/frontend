@@ -13,6 +13,7 @@ import { addRecentlyViewed } from '@/hooks/useRecentlyViewed';
 import ProductCard from '@/components/ProductCard';
 import productsApi, { Product as ApiProduct } from '@/services/productsApi';
 import { Product } from '@/types';
+import { getSeller } from '@/utils/seller';
 
 interface ProductPageProps {
     params: { id: string };
@@ -50,8 +51,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                     rating: productData.rating || 0,
                     reviewCount: productData.reviewCount || 0,
                     seller: {
-                        name: productData.vendorId?.businessName || 'Unknown Seller',
-                        rating: productData.vendorId?.rating || 0,
+                        ...getSeller(productData.vendorId),
                         reviewCount: 0
                     },
                     inStock: productData.stock > 0,
@@ -76,8 +76,7 @@ export default function ProductPage({ params }: ProductPageProps) {
                     rating: p.rating || 0,
                     reviewCount: p.reviewCount || 0,
                     seller: {
-                        name: p.vendorId?.businessName || 'Unknown Seller',
-                        rating: p.vendorId?.rating || 0,
+                        ...getSeller(p.vendorId),
                         reviewCount: 0
                     },
                     inStock: p.stock > 0,

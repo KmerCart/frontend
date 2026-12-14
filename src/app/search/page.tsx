@@ -8,6 +8,7 @@ import ProductCard from '@/components/ProductCard';
 import productsApi, { Product as ApiProduct } from '@/services/productsApi';
 import { Product } from '@/types';
 import { useCurrency } from '@/contexts/CurrencyContext';
+import { getSeller } from '@/utils/seller';
 
 function transformProduct(p: ApiProduct): Product {
   return {
@@ -23,8 +24,7 @@ function transformProduct(p: ApiProduct): Product {
     reviewCount: p.reviewCount || 0,
     inStock: p.stock > 0,
     seller: {
-      name: p.vendorId?.businessName || 'Unknown Seller',
-      rating: p.vendorId?.rating || 0,
+      ...getSeller(p.vendorId),
       reviewCount: 0,
     },
   };
