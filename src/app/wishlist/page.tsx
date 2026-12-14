@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, ShoppingCart, Trash2, ArrowLeft } from 'lucide-react';
 import wishlistApi from '@/services/wishlistApi';
+import { useWishlistStore } from '@/store/wishlistStore';
 import cartApi from '@/services/cartApi';
 import { useCartStore } from '@/store/cartStore';
 import authService from '@/services/auth.service';
@@ -43,6 +44,7 @@ export default function WishlistPage() {
   const handleRemove = async (productId: string) => {
     try {
       await wishlistApi.removeFromWishlist(productId);
+      useWishlistStore.getState().remove(productId);
       setItems(items.filter((item: any) => {
         const id = item.productId?._id || item.productId || item._id;
         return id !== productId;

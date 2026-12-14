@@ -18,6 +18,7 @@ export interface CreateOrderData {
   shippingAddress: ShippingAddress;
   billingAddress?: ShippingAddress;
   notes?: string;
+  couponCode?: string;
 }
 
 export interface Order {
@@ -30,6 +31,7 @@ export interface Order {
   taxRate: number;
   shippingCost: number;
   discount: number;
+  couponCode?: string;
   total: number;
   currency: string;
   status: string;

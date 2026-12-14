@@ -7,6 +7,7 @@ import { motion } from 'framer-motion';
 import authService from '@/services/auth.service';
 import ordersApi, { Order } from '@/services/ordersApi';
 import ConfirmModal from '@/components/ui/ConfirmModal';
+import ReturnRequestModal from '@/components/ReturnRequestModal';
 import { useToast } from '@/contexts/ToastContext';
 import { useCurrency } from '@/contexts/CurrencyContext';
 
@@ -37,6 +38,7 @@ export default function OrderDetailPage() {
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
   const [confirmCancelOpen, setConfirmCancelOpen] = useState(false);
+  const [returnOpen, setReturnOpen] = useState(false);
   const { success: toastSuccess, error: toastError, info: toastInfo } = useToast();
 
   useEffect(() => {
@@ -179,6 +181,10 @@ export default function OrderDetailPage() {
   }
 
   const canCancel = ['pending', 'confirmed'].includes(order.status);
+  const isDelivered = order.status === 'delivered';
+  const RETURN_WINDOW_DAYS = 30;
+  const deliveredOn = new Date(order.deliveredAt || order.updatedAt).getTime();
+  const canReturn = isDelivered && Date.now() - deliveredOn <= RETURN_WINDOW_DAYS * 24 * 60 * 60 * 1000;
 
   return (
     <div className="min-h-screen bg-gray-50 py-8">
@@ -246,6 +252,14 @@ export default function OrderDetailPage() {
                       <p className="text-sm text-gray-600 mt-1">
                         Quantity: {item.quantity} × {formatPrice(item.price)}
                       </p>
+                      {isDelivered && (item.productId?._id || typeof item.productId === 'string') && (
+                        <Link
+                          href={`/product/${item.productId?._id || item.productId}#reviews`}
+                          className="inline-block text-sm text-allegro-orange hover:underline mt-2"
+                        >
+                          Write a review
+                        </Link>
+                      )}
                     </div>
                     <div className="text-right">
                       <p className="font-semibold text-gray-900">
@@ -319,7 +333,7 @@ export default function OrderDetailPage() {
                 </div>
                 {order.discount > 0 && (
                   <div className="flex justify-between text-green-600">
-                    <span>Discount</span>
+                    <span>Discount{order.couponCode ? ` (${order.couponCode})` : ''}</span>
                     <span>-{formatPrice(order.discount)}</span>
                   </div>
                 )}
@@ -376,6 +390,22 @@ export default function OrderDetailPage() {
               </motion.div>
             )}
 
+            {/* Returns */}
+            {canReturn && (
+              <div className="bg-white rounded-lg shadow p-6">
+                <h2 className="text-xl font-semibold mb-2">Need to return something?</h2>
+                <p className="text-sm text-gray-600 mb-4">
+                  You can request a return within {RETURN_WINDOW_DAYS} days of delivery.
+                </p>
+                <button
+                  onClick={() => setReturnOpen(true)}
+                  className="w-full border border-allegro-orange text-allegro-orange py-3 rounded-lg font-medium hover:bg-orange-50 transition-colors"
+                >
+                  Request a return
+                </button>
+              </div>
+            )}
+
             {/* Actions */}
             {canCancel && (
               <motion.div
@@ -395,6 +425,18 @@ export default function OrderDetailPage() {
           </div>
         </div>
       </div>
+
+      <ReturnRequestModal
+        open={returnOpen}
+        onClose={() => setReturnOpen(false)}
+        onSubmitted={() => {
+          setReturnOpen(false);
+          toastSuccess('Return request submitted. We will be in touch.');
+          router.push('/returns');
+        }}
+        orderId={order._id}
+        items={order.items}
+      />
 
       <ConfirmModal
         open={confirmCancelOpen}

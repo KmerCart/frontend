@@ -9,6 +9,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useTranslations } from '@/hooks/useTranslations';
 import authService from '@/services/auth.service';
+import { useWishlistStore } from '@/store/wishlistStore';
 import SearchAutocomplete from './SearchAutocomplete';
 
 export default function Header() {
@@ -59,6 +60,7 @@ export default function Header() {
 
     const handleLogout = async () => {
         await authService.logout();
+        useWishlistStore.getState().reset();
         setUser(null);
         setIsUserMenuOpen(false);
         router.push('/');

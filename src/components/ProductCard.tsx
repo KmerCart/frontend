@@ -10,6 +10,7 @@ import { useCartStore } from '@/store/cartStore';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useCurrency } from '@/contexts/CurrencyContext';
 import { useTranslations } from '@/hooks/useTranslations';
+import { useWishlist } from '@/hooks/useWishlist';
 
 interface ProductCardProps {
     product: Product;
@@ -23,7 +24,7 @@ export default function ProductCard({ product }: ProductCardProps) {
     const [imageError, setImageError] = useState(false);
     const [currentImageIndex, setCurrentImageIndex] = useState(0);
     const [isHovered, setIsHovered] = useState(false);
-    const [isWishlisted, setIsWishlisted] = useState(false);
+    const { isWishlisted, toggle: toggleWishlist } = useWishlist(product.id);
     const [addedToCart, setAddedToCart] = useState(false);
 
     const allImages = product.images && product.images.length > 0
@@ -41,7 +42,7 @@ export default function ProductCard({ product }: ProductCardProps) {
     const handleWishlist = (e: React.MouseEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        setIsWishlisted(!isWishlisted);
+        toggleWishlist();
     };
 
     const handlePrevImage = useCallback((e: React.MouseEvent) => {
@@ -129,6 +130,8 @@ export default function ProductCard({ product }: ProductCardProps) {
                         <motion.button
                             whileTap={{ scale: 0.8 }}
                             onClick={handleWishlist}
+                            aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                            aria-pressed={isWishlisted}
                             className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-200 backdrop-blur-sm ${
                                 isWishlisted
                                     ? 'bg-red-50 text-red-500'

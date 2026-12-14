@@ -14,6 +14,8 @@ import ProductCard from '@/components/ProductCard';
 import productsApi, { Product as ApiProduct } from '@/services/productsApi';
 import { Product } from '@/types';
 import { getSeller } from '@/utils/seller';
+import { useWishlist } from '@/hooks/useWishlist';
+import ProductReviews from '@/components/ProductReviews';
 
 interface ProductPageProps {
     params: { id: string };
@@ -31,6 +33,7 @@ export default function ProductPage({ params }: ProductPageProps) {
     const t = useTranslations();
 
     const addItem = useCartStore((state) => state.addItem);
+    const { isWishlisted, toggle: toggleWishlist } = useWishlist(params.id);
 
     useEffect(() => {
         async function fetchProductData() {
@@ -105,6 +108,15 @@ export default function ProductPage({ params }: ProductPageProps) {
     if (!product) {
         notFound();
     }
+
+    const refreshRating = async () => {
+        try {
+            const fresh = await productsApi.getProductById(params.id);
+            setProduct((p) => (p ? { ...p, rating: fresh.rating || 0, reviewCount: fresh.reviewCount || 0 } : p));
+        } catch {
+            // keep the current figures
+        }
+    };
 
     const handleAddToCart = () => {
         // One request with the full quantity (parallel single adds created duplicate cart lines)
@@ -217,9 +229,9 @@ export default function ProductPage({ params }: ProductPageProps) {
                                         />
                                     ))}
                                 </div>
-                                <span className="text-sm text-gray-600">
+                                <a href="#reviews" className="text-sm text-gray-600 hover:text-allegro-orange hover:underline">
                                     {product.rating} ({product.reviewCount} reviews)
-                                </span>
+                                </a>
                             </div>
                         </div>
 
@@ -321,9 +333,15 @@ export default function ProductPage({ params }: ProductPageProps) {
                                     <motion.button
                                         whileHover={{ scale: 1.1 }}
                                         whileTap={{ scale: 0.95 }}
-                                        className="p-4 border border-gray-300 rounded-lg text-gray-600 hover:text-allegro-orange hover:border-allegro-orange transition-colors"
+                                        onClick={toggleWishlist}
+                                        aria-label={isWishlisted ? 'Remove from wishlist' : 'Add to wishlist'}
+                                        aria-pressed={isWishlisted}
+                                        className={`p-4 border rounded-lg transition-colors ${isWishlisted
+                                            ? 'border-red-300 bg-red-50 text-red-500'
+                                            : 'border-gray-300 text-gray-600 hover:text-allegro-orange hover:border-allegro-orange'
+                                            }`}
                                     >
-                                        <Heart className="h-5 w-5" />
+                                        <Heart className={`h-5 w-5 ${isWishlisted ? 'fill-current' : ''}`} />
                                     </motion.button>
                                 </div>
                             </div>
@@ -357,6 +375,8 @@ export default function ProductPage({ params }: ProductPageProps) {
                     <h2 className="text-2xl font-bold text-gray-900 mb-4">{t('product.description')}</h2>
                     <p className="text-gray-700 leading-relaxed">{product.description}</p>
                 </motion.div>
+
+                <ProductReviews productId={params.id} onChange={refreshRating} />
 
                 {/* Related Products */}
                 {relatedProducts.length > 0 && (

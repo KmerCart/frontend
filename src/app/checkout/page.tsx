@@ -36,6 +36,12 @@ export default function CheckoutPage() {
   const [placing, setPlacing] = useState(false);
   const [toast, setToast] = useState('');
 
+  // Coupon: the discount shown here is a server preview; the order recomputes it
+  const [couponInput, setCouponInput] = useState('');
+  const [coupon, setCoupon] = useState<{ code: string; discount: number; description?: string } | null>(null);
+  const [couponError, setCouponError] = useState('');
+  const [applyingCoupon, setApplyingCoupon] = useState(false);
+
   const [shippingAddress, setShippingAddress] = useState<ShippingAddress>({
     fullName: '',
     street: '',
@@ -148,18 +154,52 @@ export default function CheckoutPage() {
     }
   }
 
-  const calculateTotals = () => {
-    if (!cart) return { subtotal: 0, tax: 0, shipping: 0, total: 0 };
+  const unitPrice = (item: any) => item.productId?.price ?? item.price;
 
+  async function applyCoupon(code = couponInput) {
+    const trimmed = code.trim();
+    if (!trimmed) return;
+    setApplyingCoupon(true);
+    setCouponError('');
+    try {
+      const res = await api.post('/coupons/validate', { code: trimmed });
+      setCoupon({ code: res.data.coupon.code, discount: res.data.discount, description: res.data.coupon.description });
+      setCouponInput(res.data.coupon.code);
+    } catch (error: any) {
+      setCoupon(null);
+      const msg = error.response?.data?.message;
+      setCouponError(Array.isArray(msg) ? msg[0] : msg || 'This coupon cannot be applied');
+    } finally {
+      setApplyingCoupon(false);
+    }
+  }
+
+  function removeCoupon() {
+    setCoupon(null);
+    setCouponInput('');
+    setCouponError('');
+  }
+
+  // Re-price the coupon whenever the cart changes
+  useEffect(() => {
+    if (coupon && cart && cart._id !== 'local') applyCoupon(coupon.code);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart]);
+
+  const calculateTotals = () => {
+    if (!cart) return { subtotal: 0, discount: 0, tax: 0, shipping: 0, total: 0 };
+
+    // The order is charged at the product's current price, so show that
     const subtotal = cart.items.reduce(
-      (sum, item) => sum + item.price * item.quantity,
+      (sum, item) => sum + unitPrice(item) * item.quantity,
       0
     );
-    const tax = subtotal * 0.08; // 8% tax
+    const discount = Math.min(coupon?.discount || 0, subtotal);
+    const tax = (subtotal - discount) * 0.08; // 8% tax on the discounted amount
     const shipping = 0; // Free shipping on all orders (also enforced by the API)
-    const total = subtotal + tax + shipping;
+    const total = subtotal - discount + tax + shipping;
 
-    return { subtotal, tax, shipping, total };
+    return { subtotal, discount, tax, shipping, total };
   };
 
   const handlePlaceOrder = async () => {
@@ -177,6 +217,7 @@ export default function CheckoutPage() {
         paymentMethod,
         shippingAddress,
         billingAddress: sameAsBilling ? shippingAddress : undefined,
+        couponCode: coupon?.code,
       };
 
       const order = await ordersApi.createOrder(orderData);
@@ -438,9 +479,48 @@ export default function CheckoutPage() {
                       <p className="text-sm font-medium truncate">{item.productId.name}</p>
                       <p className="text-sm text-gray-500">Qty: {item.quantity}</p>
                     </div>
-                    <p className="text-sm font-medium">{formatPrice(item.price * item.quantity)}</p>
+                    <p className="text-sm font-medium">{formatPrice(unitPrice(item) * item.quantity)}</p>
                   </div>
                 ))}
+              </div>
+
+              <div className="border-t pt-4 mb-4">
+                <label htmlFor="coupon" className="block text-sm font-medium text-gray-700 mb-2">Coupon code</label>
+                {coupon ? (
+                  <div className="flex items-center justify-between bg-green-50 border border-green-200 rounded-lg px-3 py-2">
+                    <div className="text-sm">
+                      <span className="font-mono font-semibold text-green-800">{coupon.code}</span>
+                      {coupon.description && <span className="block text-green-700">{coupon.description}</span>}
+                    </div>
+                    <button type="button" onClick={removeCoupon} className="text-sm text-gray-600 hover:text-red-600">
+                      Remove
+                    </button>
+                  </div>
+                ) : (
+                  <form
+                    className="flex gap-2"
+                    onSubmit={(e) => { e.preventDefault(); applyCoupon(); }}
+                  >
+                    <input
+                      id="coupon"
+                      type="text"
+                      value={couponInput}
+                      onChange={(e) => { setCouponInput(e.target.value); setCouponError(''); }}
+                      placeholder="Enter code"
+                      maxLength={50}
+                      autoComplete="off"
+                      className="flex-1 min-w-0 border border-gray-300 rounded-lg px-3 py-2 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-allegro-orange"
+                    />
+                    <button
+                      type="submit"
+                      disabled={applyingCoupon || !couponInput.trim()}
+                      className="px-4 py-2 rounded-lg text-sm font-medium border border-allegro-orange text-allegro-orange hover:bg-orange-50 disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {applyingCoupon ? 'Checking…' : 'Apply'}
+                    </button>
+                  </form>
+                )}
+                {couponError && <p className="text-sm text-red-600 mt-2" role="alert">{couponError}</p>}
               </div>
 
               <div className="border-t pt-4 space-y-2">
@@ -448,6 +528,12 @@ export default function CheckoutPage() {
                   <span>Subtotal</span>
                   <span>{formatPrice(totals.subtotal)}</span>
                 </div>
+                {totals.discount > 0 && (
+                  <div className="flex justify-between text-sm text-green-600">
+                    <span>Discount ({coupon?.code})</span>
+                    <span>-{formatPrice(totals.discount)}</span>
+                  </div>
+                )}
                 <div className="flex justify-between text-sm">
                   <span>Tax (8%)</span>
                   <span>{formatPrice(totals.tax)}</span>

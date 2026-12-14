@@ -28,8 +28,10 @@ export default function LoginPage() {
 
         try {
             await authService.login({ email, password });
-            // Redirect to home or dashboard after successful login
-            router.push('/');
+            // Go back to the page that sent the user here (same-site paths only)
+            const redirect = new URLSearchParams(window.location.search).get('redirect');
+            const safe = redirect && redirect.startsWith('/') && !redirect.startsWith('//') && !redirect.startsWith('/\\');
+            router.push(safe ? redirect : '/');
         } catch (err: any) {
             console.error('Login error:', err);
             setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
