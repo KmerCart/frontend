@@ -66,6 +66,9 @@ export interface OrderShipment {
   lastError?: string;
   returnTrackingNumber?: string;
   returnStatus?: string;
+  /** Only sent to the order's customer while the parcel is ready for pickup. */
+  collectionCode?: string;
+  collectionCodeExpiresAt?: string;
   live?: {
     status?: string;
     estimatedDeliveryDate?: string;

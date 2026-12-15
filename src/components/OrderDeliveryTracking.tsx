@@ -152,6 +152,19 @@ function ShipmentCard({
         })}
       </ol>
 
+      {viewer === 'customer' && s.status === 'ready_for_pickup' && s.collectionCode && (
+        <div className="mt-4 rounded-lg border border-orange-200 bg-orange-50 p-4 text-center">
+          <p className="text-sm text-gray-700">Show this code at {s.pickupPoint?.name || 'the pickup point'} to collect your parcel</p>
+          <p className="mt-1 font-mono text-3xl font-bold tracking-[0.3em] text-gray-900" aria-label="Collection code">
+            {s.collectionCode}
+          </p>
+          {s.collectionCodeExpiresAt && (
+            <p className="mt-1 text-xs text-gray-600">Valid until {fmt(s.collectionCodeExpiresAt)}</p>
+          )}
+          <p className="mt-2 text-xs text-gray-600">Keep it private. Staff will never ask for it by phone.</p>
+        </div>
+      )}
+
       {s.returnStatus && (
         <p className="mt-3 text-sm text-gray-700">
           Return: {EVENT_LABEL[`return.${s.returnStatus}`] || s.returnStatus}
