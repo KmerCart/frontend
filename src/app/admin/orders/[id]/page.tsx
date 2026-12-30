@@ -225,8 +225,10 @@ export default function AdminOrderDetailPage() {
                   <h3 className="font-medium text-gray-900 mb-2">Shipping Address</h3>
                   <p className="text-sm text-gray-600">
                     {order.shippingAddress.fullName}<br />
-                    {order.shippingAddress.street}<br />
-                    {order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.zipCode}<br />
+                    {order.shippingAddress.street && <>{order.shippingAddress.street}<br /></>}
+                    {[order.shippingAddress.city, [order.shippingAddress.state, order.shippingAddress.zipCode].filter(Boolean).join(' ')]
+                      .filter(Boolean)
+                      .join(', ')}<br />
                     {order.shippingAddress.country}<br />
                     {order.shippingAddress.phone}
                   </p>

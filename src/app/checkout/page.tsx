@@ -10,11 +10,15 @@ import api from '@/services/api';
 import Toast from '@/components/Toast';
 import { useCartStore } from '@/store/cartStore';
 import { useCurrency } from '@/contexts/CurrencyContext';
+import { useTaxRate, computeTax, formatTaxPercent } from '@/hooks/useTaxRate';
 import logisticsApi, { CartQuote, LogisticsConfig, PickupPoint } from '@/services/logisticsApi';
 import { PickupSelect } from '@/components/PickupSelect';
+import { normalizeCameroonPhone, CAMEROON_REGIONS } from '@/utils/phone';
 
 // KmerCart currently delivers in Cameroon only
 const DEFAULT_COUNTRY = 'Cameroon';
+// Pilot pickup city shown first when it is served
+const DEFAULT_PICKUP_CITY = 'Douala';
 
 interface SavedAddress {
   _id?: string;
@@ -30,7 +34,8 @@ interface SavedAddress {
 }
 
 export default function CheckoutPage() {
-  const { formatPrice } = useCurrency();
+  const { formatPrice, currency } = useCurrency();
+  const taxRate = useTaxRate();
   const router = useRouter();
   const localItems = useCartStore((s) => s.items);
   const [user, setUser] = useState<any>(null);
@@ -106,7 +111,12 @@ export default function CheckoutPage() {
       .getConfig()
       .then((cfg) => {
         setLogistics(cfg);
-        if (cfg.enabled && cfg.cities.length) setPickupCity(cfg.cities[0]);
+        if (cfg.enabled && cfg.cities.length) {
+          // Pickup points are the default delivery method for the pilot
+          setDeliveryMethod('pickup');
+          const preferred = cfg.cities.find((c) => c.toLowerCase() === DEFAULT_PICKUP_CITY.toLowerCase());
+          setPickupCity(preferred || cfg.cities[0]);
+        }
       })
       .catch(() => setLogistics({ enabled: false, mode: null, cities: [] }));
   }, []);
@@ -259,7 +269,7 @@ export default function CheckoutPage() {
       0
     );
     const discount = Math.min(coupon?.discount || 0, subtotal);
-    const tax = (subtotal - discount) * 0.08; // 8% tax on the discounted amount
+    const tax = computeTax(subtotal - discount, taxRate, currency.decimals); // the server applies the same rate and rounding
     // Home delivery is free; pickup-point delivery uses the server quote (the API recomputes it)
     const shipping = deliveryMethod === 'pickup' ? deliveryQuote?.totalFee || 0 : 0;
     const total = subtotal - discount + tax + shipping;
@@ -267,11 +277,25 @@ export default function CheckoutPage() {
     return { subtotal, discount, tax, shipping, total };
   };
 
+  const isPickup = deliveryMethod === 'pickup';
+  const normalizedPhone = normalizeCameroonPhone(shippingAddress.phone);
+  const showPhoneError = shippingAddress.phone.trim() !== '' && !normalizedPhone;
+
   const handlePlaceOrder = async () => {
-    // Validate address
-    if (!shippingAddress.fullName || !shippingAddress.street || !shippingAddress.city ||
-      !shippingAddress.state || !shippingAddress.zipCode || !shippingAddress.phone) {
-      setToast('Please fill in all shipping address fields');
+    // Pickup orders need contact details only; home delivery also needs a street
+    const missing = [
+      !shippingAddress.fullName.trim() && 'full name',
+      !shippingAddress.phone.trim() && 'phone number',
+      !shippingAddress.state.trim() && 'region',
+      !shippingAddress.city.trim() && 'city',
+      !isPickup && !shippingAddress.street.trim() && 'street address',
+    ].filter(Boolean);
+    if (missing.length) {
+      setToast(`Please enter your ${missing.join(', ')}`);
+      return;
+    }
+    if (!normalizedPhone) {
+      setToast('Enter a Cameroon phone number: +237 followed by 9 digits');
       return;
     }
     if (deliveryMethod === 'pickup' && (!pickupPointId || !deliveryQuote)) {
@@ -282,10 +306,21 @@ export default function CheckoutPage() {
     try {
       setPlacing(true);
 
+      const contact: ShippingAddress = {
+        ...shippingAddress,
+        fullName: shippingAddress.fullName.trim(),
+        city: shippingAddress.city.trim(),
+        state: shippingAddress.state.trim(),
+        country: shippingAddress.country.trim() || DEFAULT_COUNTRY,
+        phone: normalizedPhone,
+        // Not collected for pickup-point orders
+        street: isPickup ? '' : shippingAddress.street.trim(),
+        zipCode: isPickup ? '' : shippingAddress.zipCode.trim(),
+      };
       const orderData = {
         paymentMethod,
-        shippingAddress,
-        billingAddress: sameAsBilling ? shippingAddress : undefined,
+        shippingAddress: contact,
+        billingAddress: sameAsBilling ? contact : undefined,
         couponCode: coupon?.code,
         ...(deliveryMethod === 'pickup' ? { pickupPointId, pickupCity } : {}),
       };
@@ -349,7 +384,12 @@ export default function CheckoutPage() {
               animate={{ opacity: 1, y: 0 }}
               className="bg-white rounded-lg shadow p-6"
             >
-              <h2 className="text-xl font-semibold mb-4">Shipping Address</h2>
+              <h2 className="text-xl font-semibold mb-4">{isPickup ? 'Contact details' : 'Shipping Address'}</h2>
+              {isPickup && (
+                <p className="text-sm text-gray-500 -mt-2 mb-4">
+                  You collect your parcel at the pickup point you choose below, so no street address is needed.
+                </p>
+              )}
               {savedAddresses.length > 0 && (
                 <div className="mb-4">
                   <label className="block text-sm font-medium text-gray-700 mb-2">Use saved address</label>
@@ -397,6 +437,7 @@ export default function CheckoutPage() {
                   />
                 </div>
 
+                {!isPickup && (
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Street Address *
@@ -410,6 +451,7 @@ export default function CheckoutPage() {
                     className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-allegro-orange focus:border-transparent"
                   />
                 </div>
+                )}
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -426,22 +468,29 @@ export default function CheckoutPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    State/Province *
+                  <label htmlFor="checkout-region" className="block text-sm font-medium text-gray-700 mb-1">
+                    Region *
                   </label>
-                  <input
-                    type="text"
+                  <select
+                    id="checkout-region"
                     value={shippingAddress.state}
                     onChange={(e) =>
                       setShippingAddress({ ...shippingAddress, state: e.target.value })
                     }
                     className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-allegro-orange focus:border-transparent"
-                  />
+                  >
+                    <option value="">Choose a region</option>
+                    {shippingAddress.state && !CAMEROON_REGIONS.includes(shippingAddress.state) && (
+                      <option value={shippingAddress.state}>{shippingAddress.state}</option>
+                    )}
+                    {CAMEROON_REGIONS.map((r) => <option key={r} value={r}>{r}</option>)}
+                  </select>
                 </div>
 
+                {!isPickup && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
-                    ZIP/Postal Code *
+                    Postal code (optional)
                   </label>
                   <input
                     type="text"
@@ -452,6 +501,7 @@ export default function CheckoutPage() {
                     className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-allegro-orange focus:border-transparent"
                   />
                 </div>
+                )}
 
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -473,12 +523,21 @@ export default function CheckoutPage() {
                   </label>
                   <input
                     type="tel"
+                    inputMode="tel"
+                    autoComplete="tel"
+                    placeholder="+237 6XX XXX XXX"
+                    aria-invalid={showPhoneError}
                     value={shippingAddress.phone}
                     onChange={(e) =>
                       setShippingAddress({ ...shippingAddress, phone: e.target.value })
                     }
                     className="w-full border border-gray-300 rounded-lg px-4 py-2 focus:ring-2 focus:ring-allegro-orange focus:border-transparent"
                   />
+                  {showPhoneError ? (
+                    <p className="text-xs text-red-600 mt-1">Enter a Cameroon number: +237 followed by 9 digits</p>
+                  ) : (
+                    <p className="text-xs text-gray-500 mt-1">We use this number for delivery updates</p>
+                  )}
                 </div>
               </div>
             </motion.div>
@@ -707,7 +766,7 @@ export default function CheckoutPage() {
                   </div>
                 )}
                 <div className="flex justify-between text-sm">
-                  <span>Tax (8%)</span>
+                  <span>Tax ({formatTaxPercent(taxRate)}%)</span>
                   <span>{formatPrice(totals.tax)}</span>
                 </div>
                 <div className="flex justify-between text-sm">

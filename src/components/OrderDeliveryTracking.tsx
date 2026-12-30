@@ -48,6 +48,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 const EVENT_LABEL: Record<string, string> = {
   'shipment.created': 'Parcel booked',
+  'shipment.seller_accepted': 'Seller is preparing your parcel',
   'shipment.seller_ready': 'Seller packed the parcel',
   'shipment.assigned': 'Driver assigned',
   'shipment.collected': 'Collected from the seller',
@@ -55,6 +56,7 @@ const EVENT_LABEL: Record<string, string> = {
   'shipment.arrived': 'Arrived at the pickup point',
   'shipment.ready_for_pickup': 'Ready for pickup',
   'shipment.delivered': 'Collected by the customer',
+  'shipment.delayed': 'Delayed',
   'shipment.failed': 'Delivery problem',
   'shipment.cancelled': 'Cancelled',
   'return.created': 'Return booked',

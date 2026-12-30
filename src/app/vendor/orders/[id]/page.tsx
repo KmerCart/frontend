@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter, useParams } from 'next/navigation';
+import { formatTaxPercent } from '@/hooks/useTaxRate';
 import { useState, useEffect } from 'react';
 import authService from '@/services/auth.service';
 import vendorApi, { Order } from '@/services/vendorApi';
@@ -277,9 +278,11 @@ export default function OrderDetailPage() {
                         <h2 className="text-lg font-semibold mb-4">Shipping Address</h2>
                         <div className="text-sm space-y-1">
                             <p className="font-medium">{order.shippingAddress.fullName}</p>
-                            <p>{order.shippingAddress.street}</p>
+                            {order.shippingAddress.street && <p>{order.shippingAddress.street}</p>}
                             <p>
-                                {order.shippingAddress.city}, {order.shippingAddress.state} {order.shippingAddress.zipCode}
+                                {[order.shippingAddress.city, [order.shippingAddress.state, order.shippingAddress.zipCode].filter(Boolean).join(' ')]
+                                    .filter(Boolean)
+                                    .join(', ')}
                             </p>
                             <p>{order.shippingAddress.country}</p>
                             {order.shippingAddress.phone && (
@@ -318,7 +321,7 @@ export default function OrderDetailPage() {
                                 <span>{formatPrice(order.subtotal)}</span>
                             </div>
                             <div className="flex justify-between">
-                                <span className="text-gray-600">Tax ({(order.taxRate * 100).toFixed(0)}%)</span>
+                                <span className="text-gray-600">Tax ({formatTaxPercent(order.taxRate)}%)</span>
                                 <span>{formatPrice(order.tax)}</span>
                             </div>
                             <div className="flex justify-between">

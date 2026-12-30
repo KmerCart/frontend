@@ -1,4 +1,5 @@
-import axios from 'axios';
+import axios, { AxiosResponse } from 'axios';
+import { refreshAccessToken } from './api';
 
 // Use the frontend API route which uploads to DigitalOcean Spaces
 // This keeps the DO credentials secure on the server side
@@ -34,18 +35,32 @@ function authHeaders(): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
+/** Run an upload request; if the login has expired, refresh it once and try again */
+async function withAuthRetry<T>(send: () => Promise<AxiosResponse<T>>): Promise<AxiosResponse<T>> {
+  try {
+    return await send();
+  } catch (err: any) {
+    if (err?.response?.status !== 401) throw err;
+    const token = await refreshAccessToken().catch(() => null);
+    if (!token) throw err;
+    return send();
+  }
+}
+
 class UploadApiService {
   async uploadSingleImage(file: File, folder: string = 'productImages'): Promise<SingleUploadResponse> {
     const formData = new FormData();
     formData.append('file', file);
     formData.append('folder', folder);
 
-    const response = await axios.post<SingleUploadResponse>(UPLOAD_API_URL, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-        ...authHeaders(),
-      },
-    });
+    const response = await withAuthRetry(() =>
+      axios.post<SingleUploadResponse>(UPLOAD_API_URL, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          ...authHeaders(),
+        },
+      }),
+    );
 
     return response.data;
   }
@@ -57,12 +72,14 @@ class UploadApiService {
     });
     formData.append('folder', folder);
 
-    const response = await axios.put<MultipleUploadResponse>(UPLOAD_API_URL, formData, {
-      headers: {
-        'Content-Type': 'multipart/form-data',
-        ...authHeaders(),
-      },
-    });
+    const response = await withAuthRetry(() =>
+      axios.put<MultipleUploadResponse>(UPLOAD_API_URL, formData, {
+        headers: {
+          'Content-Type': 'multipart/form-data',
+          ...authHeaders(),
+        },
+      }),
+    );
 
     return response.data;
   }
@@ -72,10 +89,12 @@ class UploadApiService {
   }
 
   async deleteImage(key: string): Promise<{ success: boolean; message: string }> {
-    const response = await axios.delete(UPLOAD_API_URL, {
-      headers: authHeaders(),
-      data: { key },
-    });
+    const response = await withAuthRetry(() =>
+      axios.delete(UPLOAD_API_URL, {
+        headers: authHeaders(),
+        data: { key },
+      }),
+    );
 
     return response.data;
   }

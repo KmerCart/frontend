@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { formatTaxPercent } from '@/hooks/useTaxRate';
 import { useRouter, useParams, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { motion } from 'framer-motion';
@@ -332,11 +333,11 @@ export default function OrderDetailPage() {
                   <span>{formatPrice(order.subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
-                  <span>Tax ({(order.taxRate * 100).toFixed(0)}%)</span>
+                  <span>Tax ({formatTaxPercent(order.taxRate)}%)</span>
                   <span>{formatPrice(order.tax)}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
-                  <span>{(order as any).deliveryMethod === 'pickup' ? 'Delivery (pickup point)' : 'Shipping'}</span>
+                  <span>{order.deliveryMethod === 'pickup' ? 'Delivery (pickup point)' : 'Shipping'}</span>
                   {order.shippingCost > 0 ? <span>{formatPrice(order.shippingCost)}</span> : <span className="text-green-600 font-medium">Free</span>}
                 </div>
                 {order.discount > 0 && (
@@ -359,13 +360,14 @@ export default function OrderDetailPage() {
               transition={{ delay: 0.3 }}
               className="bg-white rounded-lg shadow p-6"
             >
-              <h2 className="text-xl font-semibold mb-4">Shipping Address</h2>
+              <h2 className="text-xl font-semibold mb-4">{order.deliveryMethod === 'pickup' ? 'Contact details' : 'Shipping Address'}</h2>
               <div className="text-gray-700 space-y-1">
                 <p className="font-medium">{order.shippingAddress.fullName}</p>
-                <p>{order.shippingAddress.street}</p>
+                {order.shippingAddress.street && <p>{order.shippingAddress.street}</p>}
                 <p>
-                  {order.shippingAddress.city}, {order.shippingAddress.state}{' '}
-                  {order.shippingAddress.zipCode}
+                  {[order.shippingAddress.city, [order.shippingAddress.state, order.shippingAddress.zipCode].filter(Boolean).join(' ')]
+                    .filter(Boolean)
+                    .join(', ')}
                 </p>
                 <p>{order.shippingAddress.country}</p>
                 <p className="pt-2">{order.shippingAddress.phone}</p>

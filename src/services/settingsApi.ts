@@ -13,7 +13,12 @@ export interface CurrencySettings {
 
 export interface StoreSettings {
   currency: CurrencySettings;
+  /** Tax on the discounted subtotal, as a fraction (0.08 = 8%) */
+  taxRate: number;
 }
+
+/** Used until the admin-configured tax rate has loaded; the server always applies its own value */
+export const DEFAULT_TAX_RATE = 0.08;
 
 /** Used until the admin-configured currency has loaded from the API. */
 export const DEFAULT_CURRENCY: CurrencySettings = {
@@ -29,7 +34,7 @@ const settingsApi = {
     return response.data;
   },
 
-  async updateSettings(data: StoreSettings): Promise<StoreSettings> {
+  async updateSettings(data: Partial<StoreSettings>): Promise<StoreSettings> {
     const response = await api.put('/settings', data);
     return response.data;
   },

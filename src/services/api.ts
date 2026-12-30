@@ -23,38 +23,71 @@ api.interceptors.request.use(
   }
 );
 
-// Response interceptor to handle token refresh
+let refreshing: Promise<string | null> | null = null;
+
+/** Clear the stored session and send the user to log in, coming back to this page afterwards */
+function endSession() {
+  localStorage.removeItem('accessToken');
+  localStorage.removeItem('refreshToken');
+  localStorage.removeItem('user');
+  try {
+    document.cookie = 'accessToken=; path=/; max-age=0';
+    document.cookie = 'user=; path=/; max-age=0';
+  } catch {
+    /* ignore */
+  }
+  const here = window.location.pathname + window.location.search;
+  if (!window.location.pathname.startsWith('/login')) {
+    window.location.href = `/login?redirect=${encodeURIComponent(here)}`;
+  }
+}
+
+async function doRefresh(): Promise<string | null> {
+  const refreshToken = localStorage.getItem('refreshToken');
+  if (!refreshToken) return null;
+  try {
+    const { data } = await axios.post(`${API_BASE_URL}/auth/refresh`, { refreshToken });
+    localStorage.setItem('accessToken', data.accessToken);
+    localStorage.setItem('refreshToken', data.refreshToken);
+    try {
+      const expires = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toUTCString();
+      document.cookie = `accessToken=${data.accessToken}; path=/; expires=${expires}`;
+    } catch {
+      /* ignore */
+    }
+    return data.accessToken;
+  } catch (err) {
+    // Refresh tokens rotate: another tab may have refreshed first. Use its token if so.
+    const latest = localStorage.getItem('refreshToken');
+    if (latest && latest !== refreshToken) return localStorage.getItem('accessToken');
+    endSession();
+    throw err;
+  }
+}
+
+/**
+ * Get a new access token. Concurrent callers share one request, because the backend rotates
+ * the refresh token and a second parallel refresh would be rejected.
+ */
+export function refreshAccessToken(): Promise<string | null> {
+  if (!refreshing) refreshing = doRefresh().finally(() => (refreshing = null));
+  return refreshing;
+}
+
+// Response interceptor: on 401, refresh once and retry the request
 api.interceptors.response.use(
   (response) => response,
   async (error) => {
     const originalRequest = error.config;
+    // A 401 from these means bad credentials, not an expired session
+    const isAuthCall = /\/auth\/(refresh|login|register|google)\b/.test(originalRequest?.url || '');
 
-    // If error is 401 and we haven't tried to refresh yet
-    if (error.response?.status === 401 && !originalRequest._retry) {
+    if (error.response?.status === 401 && originalRequest && !originalRequest._retry && !isAuthCall) {
       originalRequest._retry = true;
-
-      try {
-        const refreshToken = localStorage.getItem('refreshToken');
-        if (refreshToken) {
-          const response = await axios.post(`${API_BASE_URL}/auth/refresh`, {
-            refreshToken,
-          });
-
-          const { accessToken, refreshToken: newRefreshToken } = response.data;
-
-          localStorage.setItem('accessToken', accessToken);
-          localStorage.setItem('refreshToken', newRefreshToken);
-
-          originalRequest.headers.Authorization = `Bearer ${accessToken}`;
-          return api(originalRequest);
-        }
-      } catch (refreshError) {
-        // If refresh fails, clear tokens and redirect to login
-        localStorage.removeItem('accessToken');
-        localStorage.removeItem('refreshToken');
-        localStorage.removeItem('user');
-        window.location.href = '/login';
-        return Promise.reject(refreshError);
+      const accessToken = await refreshAccessToken().catch(() => null);
+      if (accessToken) {
+        originalRequest.headers.Authorization = `Bearer ${accessToken}`;
+        return api(originalRequest);
       }
     }
 

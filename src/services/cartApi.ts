@@ -1,7 +1,4 @@
-import axios from 'axios';
-import authService from './auth.service';
-
-const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+import api from './api';
 
 export interface CartItem {
   productId: {
@@ -30,10 +27,7 @@ const cartApi = {
    * Get user's cart
    */
   async getCart(): Promise<Cart> {
-    const token = authService.getToken();
-    const response = await axios.get(`${API_URL}/cart`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const response = await api.get(`/cart`);
     return response.data;
   },
 
@@ -41,11 +35,9 @@ const cartApi = {
    * Add item to cart
    */
   async addItem(productId: string, quantity: number = 1): Promise<Cart> {
-    const token = authService.getToken();
-    const response = await axios.post(
-      `${API_URL}/cart/items`,
+    const response = await api.post(
+      `/cart/items`,
       { productId, quantity },
-      { headers: { Authorization: `Bearer ${token}` } },
     );
     return response.data;
   },
@@ -54,11 +46,9 @@ const cartApi = {
    * Update item quantity
    */
   async updateItemQuantity(productId: string, quantity: number): Promise<Cart> {
-    const token = authService.getToken();
-    const response = await axios.put(
-      `${API_URL}/cart/items/${productId}`,
+    const response = await api.put(
+      `/cart/items/${productId}`,
       { quantity },
-      { headers: { Authorization: `Bearer ${token}` } },
     );
     return response.data;
   },
@@ -67,10 +57,7 @@ const cartApi = {
    * Remove item from cart
    */
   async removeItem(productId: string): Promise<Cart> {
-    const token = authService.getToken();
-    const response = await axios.delete(`${API_URL}/cart/items/${productId}`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const response = await api.delete(`/cart/items/${productId}`);
     return response.data;
   },
 
@@ -78,10 +65,7 @@ const cartApi = {
    * Clear cart
    */
   async clearCart(): Promise<{ message: string }> {
-    const token = authService.getToken();
-    const response = await axios.delete(`${API_URL}/cart`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const response = await api.delete(`/cart`);
     return response.data;
   },
 
@@ -89,11 +73,9 @@ const cartApi = {
    * Sync guest cart with user cart (on login)
    */
   async syncCart(guestItems: Array<{ productId: string; quantity: number }>): Promise<Cart> {
-    const token = authService.getToken();
-    const response = await axios.post(
-      `${API_URL}/cart/sync`,
+    const response = await api.post(
+      `/cart/sync`,
       { items: guestItems },
-      { headers: { Authorization: `Bearer ${token}` } },
     );
     return response.data;
   },
@@ -102,10 +84,7 @@ const cartApi = {
    * Get cart total
    */
   async getCartTotal(): Promise<{ subtotal: number; totalItems: number; items: number }> {
-    const token = authService.getToken();
-    const response = await axios.get(`${API_URL}/cart/total`, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
+    const response = await api.get(`/cart/total`);
     return response.data;
   },
 };

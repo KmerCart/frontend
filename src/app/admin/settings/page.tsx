@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Save, Coins, Loader2 } from 'lucide-react';
-import settingsApi, { CurrencySettings, DEFAULT_CURRENCY } from '@/services/settingsApi';
+import { Save, Coins, Loader2, Percent } from 'lucide-react';
+import settingsApi, { CurrencySettings, DEFAULT_CURRENCY, DEFAULT_TAX_RATE } from '@/services/settingsApi';
 import { useCurrency, formatAmount } from '@/contexts/CurrencyContext';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useToast } from '@/contexts/ToastContext';
@@ -30,11 +30,17 @@ export default function AdminSettingsPage() {
   const [form, setForm] = useState<CurrencySettings>(DEFAULT_CURRENCY);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  // Shown and edited as a percentage; stored as a fraction
+  const [taxPercent, setTaxPercent] = useState(String(DEFAULT_TAX_RATE * 100));
+  const [savingTax, setSavingTax] = useState(false);
 
   useEffect(() => {
     settingsApi
       .getSettings()
-      .then((settings) => setForm(settings.currency))
+      .then((settings) => {
+        setForm(settings.currency);
+        if (typeof settings.taxRate === 'number') setTaxPercent(String(+(settings.taxRate * 100).toFixed(2)));
+      })
       .catch(() => toastError('Failed to load settings'))
       .finally(() => setLoading(false));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -43,6 +49,22 @@ export default function AdminSettingsPage() {
   const codeValid = /^[A-Z]{3}$/.test(form.code);
   const symbolValid = form.symbol.trim().length > 0 && form.symbol.trim().length <= 8;
   const canSave = codeValid && symbolValid && !saving && !loading;
+  const taxValue = taxPercent.trim() === '' ? NaN : Number(taxPercent);
+  const taxValid = Number.isFinite(taxValue) && taxValue >= 0 && taxValue <= 50 && /^\d{1,2}(\.\d{1,2})?$/.test(taxPercent.trim());
+
+  const handleSaveTax = async () => {
+    if (!taxValid) return;
+    setSavingTax(true);
+    try {
+      const saved = await settingsApi.updateSettings({ taxRate: Math.round(taxValue * 100) / 10000 });
+      setTaxPercent(String(+(saved.taxRate * 100).toFixed(2)));
+      toastSuccess('Tax rate updated. It applies to new orders only.');
+    } catch (error) {
+      toastError(errorMessage(error));
+    } finally {
+      setSavingTax(false);
+    }
+  };
 
   const handleSave = async () => {
     setSaving(true);
@@ -169,6 +191,40 @@ export default function AdminSettingsPage() {
             </div>
           </>
         )}
+      </div>
+
+      <div className="bg-white rounded-xl border border-gray-100 p-6">
+        <div className="flex items-center gap-2 mb-1">
+          <Percent className="w-5 h-5 text-allegro-orange" />
+          <h3 className="font-semibold text-gray-900">Tax</h3>
+        </div>
+        <p className="text-sm text-gray-500 mb-5">
+          Charged on the order subtotal after discounts. Changes apply to new orders only; existing orders keep the rate they were placed with.
+        </p>
+        <div className="flex items-end gap-3">
+          <div className="w-40">
+            <label htmlFor="taxRate" className="block text-sm font-medium text-gray-700 mb-1">Tax rate (%)</label>
+            <input
+              id="taxRate"
+              type="text"
+              inputMode="decimal"
+              value={taxPercent}
+              onChange={(e) => setTaxPercent(e.target.value.replace(',', '.'))}
+              disabled={loading}
+              className={inputClass}
+              placeholder="8"
+            />
+          </div>
+          <button
+            onClick={handleSaveTax}
+            disabled={!taxValid || savingTax || loading}
+            className="flex items-center gap-1.5 px-4 py-2 text-sm bg-allegro-orange text-white rounded-lg hover:bg-green-700 disabled:opacity-50 transition font-medium"
+          >
+            {savingTax ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+            Save tax rate
+          </button>
+        </div>
+        {!taxValid && <p className="text-xs text-red-500 mt-1">Enter a percentage from 0 to 50, up to 2 decimals</p>}
       </div>
     </div>
   );

@@ -10,9 +10,11 @@ import { useToast } from '@/contexts/ToastContext';
 import ConfirmModal from '@/components/ui/ConfirmModal';
 import { useCartStore } from '@/store/cartStore';
 import { useCurrency } from '@/contexts/CurrencyContext';
+import { useTaxRate, computeTax, formatTaxPercent } from '@/hooks/useTaxRate';
 
 export default function CartPage() {
-  const { formatPrice } = useCurrency();
+  const { formatPrice, currency } = useCurrency();
+  const taxRate = useTaxRate();
   const router = useRouter();
   const localItems = useCartStore((s) => s.items);
   const { success: toastSuccess, error: toastError } = useToast();
@@ -220,7 +222,7 @@ export default function CartPage() {
       (sum, item) => sum + item.price * item.quantity,
       0
     );
-    const tax = subtotal * 0.08;
+    const tax = computeTax(subtotal, taxRate, currency.decimals); // the server applies the same rate and rounding
     const shipping = 0; // Free shipping on all orders
     const total = subtotal + tax + shipping;
 
@@ -386,7 +388,7 @@ export default function CartPage() {
                   <span>{formatPrice(totals.subtotal)}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
-                  <span>Tax (8%)</span>
+                  <span>Tax ({formatTaxPercent(taxRate)}%)</span>
                   <span>{formatPrice(totals.tax)}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
